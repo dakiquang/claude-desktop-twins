@@ -8,7 +8,8 @@ right account opens.
 - Keep work and personal accounts signed in side by side.
 - Switch accounts with Cmd-Tab, the Dock or Spotlight.
 - Get notifications per account, and turn them on or off per account.
-- Move Claude Code sessions between accounts with [Premium](#premium).
+- Want every account in the menu bar, with its limits left and one-click updates? See
+  [Premium](#premium).
 
 🇻🇳 **Tiếng Việt:** dùng nhiều tài khoản Claude Desktop cùng lúc trên một máy Mac, không
 cần đăng xuất. Xem [hướng dẫn tiếng Việt](#hướng-dẫn-tiếng-việt).
@@ -145,23 +146,31 @@ account name. `open` and `sessions list` accept part of it.
 
 ## Premium
 
-Claude Desktop Twins Premium is a menu bar app for the same accounts: $9.99 once, up to
-3 Macs, a 5-day free trial and a 14-day refund. It uses the accounts you made with `cdt`;
-the free CLI stays MIT and keeps everything above. Nothing in the CLI depends on it.
+![Claude Desktop Twins Premium: the menu bar lists three example accounts with the 5-hour and weekly limit left and a shortcut each; the Dock shows Claude and three account copies with a teal W, a purple P and an orange C](docs/screenshots/premium-menu-dock.jpg)
 
-- **Switch from the menu bar** in one click or with ⌥1…⌥9.
-- **One-click update** of every account after a Claude update, asking before it stops
-  a running Claude Code session.
-- **Plan limits per account**: the 5-hour and weekly limits left, from Claude Code on your
-  Mac (opt-in; each refresh sends one tiny request through your own Claude Code, which uses
-  a little of the limit).
-- **Claude Code usage per account**: tokens and an estimated cost for today and the last
-  7 days, and the tokens of the current 5-hour block, counted on your Mac.
-- **Move Claude Code sessions** between accounts, with a backup first, nothing overwritten
-  and archived sessions kept archived.
-- Dock icons, health checks with fixes and adding or removing accounts from a window.
+<sub>The menu is the real app with example accounts. The Dock is drawn to show how the icons look.</sub>
 
-No telemetry; it reads no claude.ai tokens. [Get Premium](https://claudedesktoptwins.com/).
+The CLI is enough if you switch accounts now and then. If you live in three or four
+accounts every day, Claude Desktop Twins Premium puts them all in the menu bar, so you
+stop typing `cdt open` and stop guessing which Claude icon is which. It works on the
+accounts you already made with `cdt`.
+
+| You want to | Premium gives you |
+|---|---|
+| Open the right account fast | Every account in the menu bar. One click, or ⌥1…⌥9 from anywhere |
+| Know which account still has room | The 5-hour and weekly limit left for each account (opt-in, read from Claude Code on your Mac; each refresh sends one tiny request through your own Claude Code, which uses a little of the limit) |
+| Tell accounts apart | Pick a colour and the account's Dock icon gets that colour and its letter, in Cmd-Tab and on its notifications too |
+| Catch up after a Claude update | One **Update all** button. It asks before it stops a running Claude Code session |
+| See what Claude Code used | Tokens and an estimated cost per account for today and the last 7 days, plus the current 5-hour block, counted on your Mac |
+| Move Claude Code sessions | Copy sessions between accounts with a backup first. Nothing is overwritten and archived sessions stay archived |
+| Fix things without the terminal | Health checks with fixes, and adding or removing accounts from a window |
+
+**$9.99 once**, no subscription. Up to 3 Macs, a 5-day free trial and a 14-day refund.
+macOS 13 or later. No telemetry, and it reads no claude.ai tokens.
+
+**[Try Premium free for 5 days](https://claudedesktoptwins.com/)**
+
+The free CLI stays MIT and keeps everything above; nothing in it depends on Premium.
 Already using `cdt sessions copy` from v0.1.0? That version keeps working; it stays
 available under the MIT licence.
 
