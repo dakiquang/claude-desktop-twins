@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The default signing certificate is found by its SHA-1, skipping expired ones. An expired `Claude Desktop Twins Signing` certificate no longer makes every `add` and `rebuild` fail, and two certificates with that name no longer make `codesign` refuse it as ambiguous.
+
 ## [0.3.3] - 2026-11-29
 
 ### Added

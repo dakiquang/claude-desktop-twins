@@ -22,6 +22,12 @@ common_setup() {
   # Never sign with a real certificate from the machine running the tests.
   export CDT_SIGN_DEFAULT_NAME="cdt test identity that does not exist"
   unset CDT_SIGN_IDENTITY
+  # `security find-identity` prints $SECURITY_OUT (empty unless a test writes it).
+  export CDT_SECURITY="$BATS_TEST_TMPDIR/security-stub"
+  export SECURITY_OUT="$BATS_TEST_TMPDIR/security.out"
+  : > "$SECURITY_OUT"
+  printf '#!/bin/bash\ncat "%s"\n' "$SECURITY_OUT" > "$CDT_SECURITY"
+  chmod +x "$CDT_SECURITY"
   export CDT_OPEN="$BATS_TEST_TMPDIR/open-stub"
   export OPEN_LOG="$BATS_TEST_TMPDIR/open.log"
   export FAKE_HELPER_LOG="$BATS_TEST_TMPDIR/helper.log"

@@ -46,6 +46,63 @@ clone() { echo "$APPS/work@example.com.app"; }
   [ ! -e "$(clone)" ]
 }
 
+# The layout of `security find-identity -p codesigning`: every match, then the valid ones.
+identities() { # line...
+  {
+    printf 'Policy: Code Signing\n  Matching identities\n'
+    printf '%s\n' "$@"
+    printf '     %s identities found\n\n  Valid identities only\n     0 valid identities found\n' "$#"
+  } > "$SECURITY_OUT"
+}
+OLD=1111111111111111111111111111111111111111
+NEW=2222222222222222222222222222222222222222
+
+@test "the default certificate is chosen by hash, skipping an expired one" {
+  load_libs
+  CDT_SIGN_DEFAULT_NAME="CDT Signing"
+  identities "  1) $OLD \"CDT Signing\" (CSSMERR_TP_CERT_EXPIRED)" \
+    "  2) AAAA000000000000000000000000000000000000 \"CDT Signing Old\"" \
+    "  3) $NEW \"CDT Signing\" (CSSMERR_TP_NOT_TRUSTED)"
+  [ "$(_sign_identity)" = "$NEW" ]
+}
+
+@test "two certificates with the default name sign with the first one's hash" {
+  load_libs
+  CDT_SIGN_DEFAULT_NAME="CDT Signing"
+  identities "  1) $OLD \"CDT Signing\" (CSSMERR_TP_NOT_TRUSTED)" "  2) $NEW \"CDT Signing\""
+  [ "$(_sign_identity)" = "$OLD" ]
+}
+
+@test "the default certificate name is matched literally" {
+  load_libs
+  CDT_SIGN_DEFAULT_NAME='CDT\bSigning'
+  identities "  1) $OLD \"CDT Signing\"" "  2) $NEW \"CDT\\bSigning\""
+  [ "$(_sign_identity)" = "$NEW" ]
+}
+
+@test "only an expired default certificate means ad hoc" {
+  load_libs
+  CDT_SIGN_DEFAULT_NAME="CDT Signing"
+  identities "  1) $OLD \"CDT Signing\" (CSSMERR_TP_CERT_EXPIRED)"
+  [ "$(_sign_identity)" = "-" ]
+}
+
+@test "CDT_SIGN_IDENTITY is used as given" {
+  load_libs
+  CDT_SIGN_DEFAULT_NAME="CDT Signing"
+  identities "  1) $NEW \"CDT Signing\""
+  CDT_SIGN_IDENTITY="My Cert"
+  [ "$(_sign_identity)" = "My Cert" ]
+}
+
+@test "an expired default certificate still builds the clone ad hoc" {
+  identities "  1) $OLD \"CDT Signing\" (CSSMERR_TP_CERT_EXPIRED)"
+  CDT_SIGN_DEFAULT_NAME="CDT Signing" run "$CDT" add work@example.com
+  [ "$status" -eq 0 ]
+  run codesign -dv "$(clone)/Contents/MacOS/Claude"
+  [[ "$output" == *"Signature=adhoc"* ]] || false
+}
+
 @test "launcher starts Claude on the account's data dir" {
   "$CDT" add work@example.com
   run cat "$(clone)/Contents/MacOS/launcher"
