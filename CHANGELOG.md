@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-11-29
+
 ### Added
 
 - Clones can be signed with a code-signing certificate instead of ad hoc: `CDT_SIGN_IDENTITY`, or a certificate named `Claude Desktop Twins Signing` in the login keychain. The signature then stays the same across rebuilds, so Accessibility and Screen Recording grants (computer use) keep applying. The keychain still asks again after each rebuild. Without one, clones are signed ad hoc as before.
@@ -53,7 +55,8 @@ All notable changes to this project are documented here. The format follows
 - Each clone blocks its own self-update with Claude's "Block auto-updates" setting in `<data dir>-3p/configLibrary/`, created only when that folder does not exist and removed by `remove` and `uninstall`; `doctor` reports it.
 - `cdt-helper`: requests notification permission, reads its status, and focuses a running account.
 
-[Unreleased]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.2.0...v0.3.0
