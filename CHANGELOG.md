@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-11-29
+
 ### Fixed
 
 - The default signing certificate is found by its SHA-1, skipping expired ones. An expired `Claude Desktop Twins Signing` certificate no longer makes every `add` and `rebuild` fail, and two certificates with that name no longer make `codesign` refuse it as ambiguous.
@@ -59,7 +61,8 @@ All notable changes to this project are documented here. The format follows
 - Each clone blocks its own self-update with Claude's "Block auto-updates" setting in `<data dir>-3p/configLibrary/`, created only when that folder does not exist and removed by `remove` and `uninstall`; `doctor` reports it.
 - `cdt-helper`: requests notification permission, reads its status, and focuses a running account.
 
-[Unreleased]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.4...HEAD
+[0.3.4]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.0...v0.3.1
