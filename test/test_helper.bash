@@ -19,6 +19,9 @@ common_setup() {
   cp -cR "$FIXTURES/FakeClaude.app" "$BATS_TEST_TMPDIR/Claude.app"
   export CLAUDE_APP="$BATS_TEST_TMPDIR/Claude.app"
   export CDT_LSREGISTER=true
+  # Never sign with a real certificate from the machine running the tests.
+  export CDT_SIGN_DEFAULT_NAME="cdt test identity that does not exist"
+  unset CDT_SIGN_IDENTITY
   export CDT_OPEN="$BATS_TEST_TMPDIR/open-stub"
   export OPEN_LOG="$BATS_TEST_TMPDIR/open.log"
   export FAKE_HELPER_LOG="$BATS_TEST_TMPDIR/helper.log"

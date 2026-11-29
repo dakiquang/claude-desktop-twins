@@ -191,12 +191,29 @@ the Claude.app you installed.
 `cdt open` never starts a second instance on a data folder that is in use. It looks for
 a running Claude process on that folder and brings it forward instead.
 
+## Keep permissions across rebuilds
+
+macOS ties Accessibility and Screen Recording grants (computer use) to an app's signature.
+An ad-hoc signature changes on every rebuild; a certificate's does not. Create a self-signed
+code-signing certificate once, named `Claude Desktop Twins Signing`, in your login
+keychain (Keychain Access > Certificate Assistant > Create a Certificate, Certificate
+Type: Code Signing). Every later `cdt add` and `cdt rebuild` finds it by name and signs
+with it. To use another certificate, set `CDT_SIGN_IDENTITY` to its name or SHA-1 hash.
+
+After the first rebuild with the certificate, grant the permissions once more. From then
+on they survive rebuilds. The certificate does not stop the keychain prompt: without an
+Apple Team ID, macOS still asks for keychain access after each rebuild.
+
 ## Limits
 
 - Passkeys and the Secure Enclave device key do not work in the clones. They are tied
   to Anthropic's signature, which the clone no longer has.
 - macOS asks for keychain access again after each rebuild, because the signature
   changes.
+- By default each clone is signed ad hoc, so Accessibility and Screen Recording grants
+  (computer use) stop applying after a rebuild even though System Settings still shows
+  them on. To keep them, sign with your own certificate: see
+  [Keep permissions across rebuilds](#keep-permissions-across-rebuilds).
 - Clones do not update themselves. Open the original Claude.app to update it, then run
   `cdt rebuild <account>` for each account `cdt list` marks as stale. A stale account
   keeps working on its older version until you rebuild it.

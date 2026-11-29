@@ -6,6 +6,7 @@
 CDT_VERSION="0.3.2"
 CDT_NAME="claude-desktop-twins"
 CDT_BUNDLE_PREFIX="local.claude-desktop-twins"
+CDT_SIGN_DEFAULT_NAME="${CDT_SIGN_DEFAULT_NAME:-Claude Desktop Twins Signing}"
 CDT_PREMIUM_URL="https://github.com/dakiquang/claude-desktop-twins#premium"
 
 CLAUDE_APP="${CLAUDE_APP:-/Applications/Claude.app}"

@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Clones can be signed with a code-signing certificate instead of ad hoc: `CDT_SIGN_IDENTITY`, or a certificate named `Claude Desktop Twins Signing` in the login keychain. The signature then stays the same across rebuilds, so Accessibility and Screen Recording grants (computer use) keep applying. The keychain still asks again after each rebuild. Without one, clones are signed ad hoc as before.
+
 ## [0.3.2] - 2026-11-27
 
 ### Fixed

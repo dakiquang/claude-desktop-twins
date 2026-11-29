@@ -34,6 +34,18 @@ clone() { echo "$APPS/work@example.com.app"; }
   [ "$status" -eq 0 ]
 }
 
+@test "with no signing identity the clone is signed ad hoc" {
+  "$CDT" add work@example.com
+  run codesign -dv "$(clone)/Contents/MacOS/Claude"
+  [[ "$output" == *"Signature=adhoc"* ]] || false
+}
+
+@test "an unknown CDT_SIGN_IDENTITY fails the build and leaves no clone" {
+  CDT_SIGN_IDENTITY="cdt test identity that does not exist" run "$CDT" add work@example.com
+  [ "$status" -ne 0 ]
+  [ ! -e "$(clone)" ]
+}
+
 @test "launcher starts Claude on the account's data dir" {
   "$CDT" add work@example.com
   run cat "$(clone)/Contents/MacOS/launcher"
