@@ -158,6 +158,27 @@ clone_build() { # slug
   info "built: $dst ($bid, Claude $version)"
 }
 
+# The codesign identity: CDT_SIGN_IDENTITY as given, else the SHA-1 of the first
+# certificate named $CDT_SIGN_DEFAULT_NAME that has not expired, else "-" (ad hoc).
+# The hash, not the name: two certificates with that name (one made again after a
+# failed first try) make codesign refuse the name as ambiguous. No -v: it drops an
+# untrusted self-signed certificate, which is the one the README tells users to make.
+# awk reads all input, so pipefail cannot SIGPIPE security on an early match. The name
+# goes through ENVIRON, not -v, which would turn a backslash into an escape.
+_sign_identity() {
+  local hash
+  if [ -n "${CDT_SIGN_IDENTITY:-}" ]; then
+    printf '%s\n' "$CDT_SIGN_IDENTITY"
+    return 0
+  fi
+  hash="$("$CDT_SECURITY" find-identity -p codesigning 2>/dev/null |
+    CDT_SIGN_NAME="\"$CDT_SIGN_DEFAULT_NAME\"" awk '
+      BEGIN { name = ENVIRON["CDT_SIGN_NAME"] }
+      !found && index($0, name) && !/CSSMERR_TP_CERT_EXPIRED/ && length($2) == 40 && $2 ~ /^[0-9A-F]+$/ { found = $2 }
+      END { print found }')" || hash=""
+  printf '%s\n' "${hash:--}"
+}
+
 _clone_customize() { # contents bundle_id label data_dir version helper entitlements [icon]
   local c="$1" bid="$2" label="$3" data="$4" version="$5" helper="$6" ent="$7" icon="${8:-}"
   # Identity: own bundle id and name; drop URL schemes so claude:// stays with the
@@ -191,13 +212,8 @@ _clone_customize() { # contents bundle_id label data_dir version helper entitlem
   # keeps the clone's Accessibility and Screen Recording grants across rebuilds. Ad-hoc
   # ("-") changes the cdhash on each rebuild, and those grants then silently stop
   # applying. The keychain still asks again: with no Team ID it trusts each build's hash.
-  local sign="${CDT_SIGN_IDENTITY:-}"
-  # grep without -q, as in clone_is_running: an early exit under pipefail would make a
-  # certificate that is there look missing.
-  if [ -z "$sign" ] && security find-identity -p codesigning 2>/dev/null | grep -F "\"$CDT_SIGN_DEFAULT_NAME\"" >/dev/null; then
-    sign="$CDT_SIGN_DEFAULT_NAME"
-  fi
-  [ -n "$sign" ] || sign="-"
+  local sign
+  sign="$(_sign_identity)"
   step _write_entitlements "$ent" || return 1
   step codesign --force --sign "$sign" --identifier "$bid" --entitlements "$ent" "$c/MacOS/Claude" 2>/dev/null || return 1
   step cp "$helper" "$c/MacOS/cdt-helper" || return 1
