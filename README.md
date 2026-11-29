@@ -158,14 +158,14 @@ accounts you already made with `cdt`.
 | You want to | Premium gives you |
 |---|---|
 | Open the right account fast | Every account in the menu bar. One click, or ⌥1…⌥9 from anywhere |
-| Know which account still has room | The 5-hour and weekly limit left for each account (opt-in, read from Claude Code on your Mac; each refresh sends one tiny request through your own Claude Code, which uses a little of the limit) |
+| Know which account still has room | The 5-hour and weekly limit left for each account signed in to Claude Code (opt-in, read from Claude Code on your Mac; each refresh sends one tiny request through your own Claude Code, which uses a little of the limit) |
 | Tell accounts apart | Pick a colour and the account's Dock icon gets that colour and its letter, in Cmd-Tab and on its notifications too |
 | Catch up after a Claude update | One **Update all** button. It asks before it stops a running Claude Code session |
-| See what Claude Code used | Tokens and an estimated cost per account for today and the last 7 days, plus the current 5-hour block, counted on your Mac |
+| See what Claude Code used | Tokens and an estimated cost per account for today and the last 7 days, plus a 5-hour activity block estimated from your transcripts, all counted on your Mac |
 | Move Claude Code sessions | Copy sessions between accounts with a backup first. Nothing is overwritten and archived sessions stay archived |
 | Fix things without the terminal | Health checks with fixes, and adding or removing accounts from a window |
 
-**$9.99 once**, no subscription. Up to 3 Macs, a 5-day free trial and a 14-day refund.
+**$9.99 once** (regular price; the site shows any current offer), no subscription. Up to 3 Macs, a 5-day free trial and a 14-day refund.
 macOS 13 or later. No telemetry, and it reads no claude.ai tokens.
 
 **[Try Premium free for 5 days](https://claudedesktoptwins.com/)**
