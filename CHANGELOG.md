@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Adding an account succeeds when its optional custom icon is not set.
+
 ## [0.3.4] - 2026-11-29
 
 ### Fixed

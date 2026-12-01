@@ -45,7 +45,9 @@ bundle_id_for() { printf '%s.%s' "$CDT_BUNDLE_PREFIX" "$1"; }
 app_name_for() { printf '%s' "$1" | tr '/:' '--'; }
 
 plist_get() { # file key -> value, empty on missing
-  plutil -extract "$2" raw -o - "$1" 2>/dev/null
+  local value
+  value="$(plutil -extract "$2" raw -o - "$1" 2>/dev/null && printf '.')" || return $?
+  printf '%s' "${value%.}"
 }
 
 plist_set_string() { # file key value
