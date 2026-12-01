@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Adding an account succeeds when its optional custom icon is not set.
+- A clone's update block is repaired after an interrupted first write on macOS versions
+  where `plutil` prints its errors on standard output.
 
 ## [0.3.4] - 2026-11-29
 
