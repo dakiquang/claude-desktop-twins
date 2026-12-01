@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-01
+
 ### Fixed
 
 - Adding an account succeeds when its optional custom icon is not set.
@@ -67,7 +69,8 @@ All notable changes to this project are documented here. The format follows
 - Each clone blocks its own self-update with Claude's "Block auto-updates" setting in `<data dir>-3p/configLibrary/`, created only when that folder does not exist and removed by `remove` and `uninstall`; `doctor` reports it.
 - `cdt-helper`: requests notification permission, reads its status, and focuses a running account.
 
-[Unreleased]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.1...v0.3.2
