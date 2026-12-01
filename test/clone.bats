@@ -23,6 +23,39 @@ clone() { echo "$APPS/work@example.com.app"; }
   [ -f "$DATA_ROOT/accounts/workexamplecom.plist" ]
 }
 
+@test "missing icon diagnostics do not prevent adding a clone" {
+  export REAL_PLUTIL
+  REAL_PLUTIL="$(command -v plutil)"
+  mkdir -p "$BATS_TEST_TMPDIR/bin"
+  cat > "$BATS_TEST_TMPDIR/bin/plutil" <<'EOF'
+#!/bin/bash
+if [ "$1" = -extract ] && [ "$2" = IconFile ]; then
+  printf 'Could not extract value, error: No value at that key path or invalid key path: IconFile\n'
+  exit 1
+fi
+exec "$REAL_PLUTIL" "$@"
+EOF
+  chmod +x "$BATS_TEST_TMPDIR/bin/plutil"
+  export PATH="$BATS_TEST_TMPDIR/bin:$PATH"
+
+  load_libs
+  run plist_get "$CLAUDE_APP/Contents/Info.plist" IconFile
+  [ "$status" -eq 1 ]
+  [ -z "$output" ]
+  plutil -insert TrailingNewlines -string $'value\n\n' "$CLAUDE_APP/Contents/Info.plist"
+  expected="$("$REAL_PLUTIL" -extract TrailingNewlines raw -o - "$CLAUDE_APP/Contents/Info.plist" && printf '.')"
+  value="$(plist_get "$CLAUDE_APP/Contents/Info.plist" TrailingNewlines && printf '.')"
+  [[ "$expected" == $'value\n\n'* ]]
+  [ "$value" = "$expected" ]
+
+  run "$CDT" add work@example.com
+  [ "$status" -eq 0 ]
+  [ -f "$DATA_ROOT/accounts/workexamplecom.plist" ]
+  [ -d "$(clone)" ]
+  [ ! -e "$(clone)/Contents/Resources/cdt-account.icns" ]
+  [ ! -e "$DATA_ROOT/icons/workexamplecom.icns" ]
+}
+
 @test "main binary and helper are signed with the bundle id as identifier" {
   "$CDT" add work@example.com
   c="$(clone)/Contents"

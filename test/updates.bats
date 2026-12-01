@@ -105,3 +105,26 @@ lib() { echo "$(profile)-3p/configLibrary"; }
   [ "$(plutil -extract appliedId raw "$(lib)/_meta.json")" = "$id" ]
   [ "$(plutil -extract disableAutoUpdates raw "$(lib)/$id.json")" = true ]
 }
+
+@test "an interrupted first write is repaired when plutil prints its errors on stdout" {
+  "$CDT" add work@example.com >/dev/null
+  id="$(cat "$(profile)-3p/.claude-desktop-twins")"
+  rm -f "$(lib)/$id.json" "$(lib)/_meta.json"
+  # Some macOS versions print plutil's "Could not extract value" error on stdout.
+  export REAL_PLUTIL
+  REAL_PLUTIL="$(command -v plutil)"
+  mkdir -p "$BATS_TEST_TMPDIR/bin"
+  cat > "$BATS_TEST_TMPDIR/bin/plutil" <<'EOF'
+#!/bin/bash
+[ "$1" = -extract ] || exec "$REAL_PLUTIL" "$@"
+out="$("$REAL_PLUTIL" "$@" 2>&1)" && { printf '%s' "$out"; exit 0; }
+rc=$?
+printf '%s\n' "$out"
+exit "$rc"
+EOF
+  chmod +x "$BATS_TEST_TMPDIR/bin/plutil"
+  PATH="$BATS_TEST_TMPDIR/bin:$PATH" run "$CDT" rebuild work@example.com
+  [ "$status" -eq 0 ]
+  [ "$(plutil -extract appliedId raw "$(lib)/_meta.json")" = "$id" ]
+  [ "$(plutil -extract disableAutoUpdates raw "$(lib)/$id.json")" = true ]
+}

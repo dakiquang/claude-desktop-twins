@@ -25,7 +25,7 @@ _update_block_mine() { # root -> the entry id the tool wrote, from its marker
 }
 
 _update_block_applied() { # root -> appliedId from _meta.json, empty if missing or unreadable
-  plutil -extract appliedId raw "$1/configLibrary/_meta.json" 2>/dev/null
+  plist_get "$1/configLibrary/_meta.json" appliedId
 }
 
 # blocked: the tool's entry is the applied one and blocks updates
@@ -42,7 +42,7 @@ update_block_state() { # data_dir
   if [ -n "$applied" ] && [ "$applied" != "$mine" ]; then
     echo foreign
   elif [ -n "$mine" ] && [ "$applied" = "$mine" ] &&
-    [ "$(plutil -extract disableAutoUpdates raw "$root/configLibrary/$mine.json" 2>/dev/null)" = true ]; then
+    [ "$(plist_get "$root/configLibrary/$mine.json" disableAutoUpdates)" = true ]; then
     echo blocked
   else
     echo absent
