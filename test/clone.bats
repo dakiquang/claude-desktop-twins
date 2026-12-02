@@ -309,3 +309,34 @@ cdt_version() { sed -n 's/^CDT_VERSION="\(.*\)"$/\1/p' "$REPO_ROOT/lib/common.sh
   [ ! -e "$DATA_ROOT/accounts/premium.plist" ]
   [ ! -e "$DATA_ROOT/profiles/premium" ]
 }
+
+@test "launcher passes the account's own Claude Code folder when CodeConfigDir is set" {
+  "$CDT" add work@example.com
+  run cat "$(clone)/Contents/MacOS/launcher"
+  [[ "$output" != *CLAUDE_CONFIG_DIR* ]] || false
+  plutil -replace CodeConfigDir -string "$DATA_ROOT/profiles/work example-code" "$DATA_ROOT/accounts/workexamplecom.plist"
+  run "$CDT" rebuild work@example.com
+  [ "$status" -eq 0 ]
+  run cat "$(clone)/Contents/MacOS/launcher"
+  [[ "$output" == *'export CLAUDE_CONFIG_DIR='*'profiles/work\ example-code'* ]] || false
+  # The export comes before exec, so Claude inherits it.
+  [ "$(grep -n CLAUDE_CONFIG_DIR "$(clone)/Contents/MacOS/launcher" | cut -d: -f1)" -lt "$(grep -n '^exec' "$(clone)/Contents/MacOS/launcher" | cut -d: -f1)" ]
+  run "$CDT" list --json
+  [[ "$output" == *'"code_config_dir":"'"$DATA_ROOT"'/profiles/work example-code"'* ]] || false
+}
+
+@test "list --json shows code_config_dir as null without CodeConfigDir" {
+  "$CDT" add work@example.com
+  run "$CDT" list --json
+  [[ "$output" == *'"code_config_dir":null'* ]] || false
+}
+
+@test "remove --purge keeps the account's Claude Code folder" {
+  "$CDT" add work@example.com
+  mkdir -p "$BATS_TEST_TMPDIR/own-code"
+  plutil -replace CodeConfigDir -string "$BATS_TEST_TMPDIR/own-code" "$DATA_ROOT/accounts/workexamplecom.plist"
+  run "$CDT" remove work@example.com --purge <<< "y"
+  [ "$status" -eq 0 ]
+  [ -d "$BATS_TEST_TMPDIR/own-code" ]
+  [[ "$output" == *"kept Claude Code folder: $BATS_TEST_TMPDIR/own-code"* ]] || false
+}

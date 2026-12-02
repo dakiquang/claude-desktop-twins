@@ -79,11 +79,14 @@ helper_ensure() {
   helper_build
 }
 
-_write_launcher() { # file data_dir
+_write_launcher() { # file data_dir [code_config_dir]
   {
     printf '#!/bin/bash\n'
     printf '# Starts this account on its own data dir. exec keeps the PID, so LaunchServices\n'
     printf '# sees the bundle.\n'
+    # An account with its own Claude Code folder (CodeConfigDir) passes it to the Code tab,
+    # which hands it to every Claude Code process it starts.
+    [ -z "${3:-}" ] || printf 'export CLAUDE_CONFIG_DIR=%q\n' "$3"
     # shellcheck disable=SC2016 # the launcher expands these itself
     printf 'exec "$(dirname "$0")/Claude" --user-data-dir=%q "$@"\n' "$2"
   } > "$1" && chmod +x "$1"
@@ -136,7 +139,7 @@ clone_build() { # slug
   step cp -cR "$CLAUDE_APP" "$tmp" || { rm -rf "$tmp"; return 1; }
   c="$tmp/Contents"
   ent="$(mktemp -t cdt-ent)"
-  if ! _clone_customize "$c" "$bid" "$label" "$data" "$version" "$helper" "$ent" "$(account_get "$slug" IconFile 2>/dev/null)"; then
+  if ! _clone_customize "$c" "$bid" "$label" "$data" "$version" "$helper" "$ent" "$(account_get "$slug" IconFile 2>/dev/null)" "$(account_get "$slug" CodeConfigDir 2>/dev/null)"; then
     rm -rf "$tmp" "$ent"
     err "build failed; the previous clone (if any) is unchanged."
     return 1
@@ -179,8 +182,8 @@ _sign_identity() {
   printf '%s\n' "${hash:--}"
 }
 
-_clone_customize() { # contents bundle_id label data_dir version helper entitlements [icon]
-  local c="$1" bid="$2" label="$3" data="$4" version="$5" helper="$6" ent="$7" icon="${8:-}"
+_clone_customize() { # contents bundle_id label data_dir version helper entitlements [icon] [code_config_dir]
+  local c="$1" bid="$2" label="$3" data="$4" version="$5" helper="$6" ent="$7" icon="${8:-}" code="${9:-}"
   # Identity: own bundle id and name; drop URL schemes so claude:// stays with the
   # original app; the provisioning profile is bound to Anthropic's team id.
   step plutil -replace CFBundleIdentifier -string "$bid" "$c/Info.plist" || return 1
@@ -200,7 +203,7 @@ _clone_customize() { # contents bundle_id label data_dir version helper entitlem
     step plutil -replace CFBundleIconFile -string cdt-account.icns "$c/Info.plist" || return 1
   fi
 
-  step _write_launcher "$c/MacOS/launcher" "$data" || return 1
+  step _write_launcher "$c/MacOS/launcher" "$data" "$code" || return 1
   step plutil -replace CFBundleExecutable -string launcher "$c/Info.plist" || return 1
 
   # The signing identifier must equal the bundle id: usernotificationsd checks that
@@ -325,7 +328,7 @@ cmd_rebuild() {
 }
 
 cmd_remove() {
-  local query="" purge=0 slug data label a
+  local query="" purge=0 slug data code label a
   for a in "$@"; do
     case "$a" in
       --purge) purge=1 ;;
@@ -336,6 +339,7 @@ cmd_remove() {
   [ -n "$query" ] || die "usage: cdt remove <account> [--purge]"
   slug="$(account_resolve_exact "$query")" || exit 1
   data="$(account_data_dir "$slug")"
+  code="$(account_get "$slug" CodeConfigDir 2>/dev/null)"
   label="$(account_label "$slug")"
   # Any Claude on this data dir counts, also one started by another launcher.
   if clone_is_running "$slug" || [ -n "$(account_pid "$slug")" ]; then
@@ -360,4 +364,6 @@ cmd_remove() {
   elif [ -e "$data" ]; then
     info "kept data dir: $data"
   fi
+  # The account's own Claude Code folder holds its sign-in and history: never removed here.
+  if [ -n "$code" ] && [ -e "$code" ]; then info "kept Claude Code folder: $code"; fi
 }

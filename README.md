@@ -228,7 +228,11 @@ Apple Team ID, macOS still asks for keychain access after each rebuild.
   keeps working on its older version until you rebuild it.
 - The Code tab in every account shares `~/.claude`, `~/.claude.json` and the Claude
   Code keychain item. Settings, skills and transcripts are shared, and some account
-  details from one account can show up in another.
+  details from one account can show up in another. An account can have its own Claude
+  Code folder instead: put its path under `CodeConfigDir` in the account's file in
+  `~/Library/Application Support/claude-desktop-twins/accounts/` and run
+  `cdt rebuild <account>`. The clone then starts with `CLAUDE_CONFIG_DIR` set to it, and
+  Claude Code keeps a separate keychain item for that folder.
 - If two accounts run Code tab sessions with worktrees in the same repository, each
   Claude Desktop instance can remove the other's worktree once it has sat unchanged for
   24 hours, uncommitted changes included. This is a Claude Desktop bug that hits any two
@@ -295,7 +299,7 @@ tool.
 
 Each account has its own data folder, so sign-ins, cookies and chats stay apart. The
 Code tab is the exception: all accounts share `~/.claude` (settings, skills and
-transcripts). See [Limits](#limits).
+transcripts) unless an account has its own Claude Code folder. See [Limits](#limits).
 
 ### What happens when Claude Desktop updates?
 
@@ -350,7 +354,8 @@ khoản mà `cdt list` báo là cũ (stale).
 
 **Dữ liệu các tài khoản có tách riêng không?**
 Có: đăng nhập, cookie và lịch sử chat nằm ở thư mục riêng của từng tài khoản. Riêng tab
-Code dùng chung `~/.claude` (cài đặt, skill, transcript). Xem mục [Limits](#limits).
+Code dùng chung `~/.claude` (cài đặt, skill, transcript), trừ khi tài khoản có thư mục Claude
+Code riêng (`CodeConfigDir`). Xem mục [Limits](#limits).
 
 **Có chạy trên Windows hay Linux không?**
 Không, chỉ macOS.
