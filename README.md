@@ -1,15 +1,18 @@
 # Multiple Claude Desktop accounts on one Mac
 
-**Use your work and personal Claude accounts at the same time, without signing out.**
-`claude-desktop-twins` (command `cdt`) turns each Claude account into its own Mac app,
-with its own Dock icon, Cmd-Tab entry and notifications. Click a notification and the
-right account opens.
+**Stop signing out of Claude every time you switch between work, personal and client accounts.**
 
-- Keep work and personal accounts signed in side by side.
-- Switch accounts with Cmd-Tab, the Dock or Spotlight.
-- Get notifications per account, and turn them on or off per account.
-- Want every account in the menu bar, with its limits left and one-click updates? See
-  [Premium](#premium).
+Claude Desktop signs in to one account at a time. `claude-desktop-twins` (command `cdt`)
+turns each Claude account into its own Mac app, so they all stay signed in side by side.
+
+- Each account has its own Dock icon, Cmd-Tab entry and notifications.
+- Click a notification and the account that sent it opens.
+- Switch with Cmd-Tab, the Dock, Spotlight or `cdt open`.
+- Free and open source (MIT). The CLI makes no network calls.
+
+**Two ways to use it:** the free CLI below, or [Premium](#premium), a menu bar app that
+adds one-click switching, limits left per account and one-button updates.
+[Compare them](#free-or-premium).
 
 🇻🇳 **Tiếng Việt:** dùng nhiều tài khoản Claude Desktop cùng lúc trên một máy Mac, không
 cần đăng xuất. Xem [hướng dẫn tiếng Việt](#hướng-dẫn-tiếng-việt).
@@ -19,16 +22,6 @@ cần đăng xuất. Xem [hướng dẫn tiếng Việt](#hướng-dẫn-tiếng
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![macOS 12+](https://img.shields.io/badge/macOS-12%2B-lightgrey)
 [![Homebrew](https://img.shields.io/badge/brew-dakiquang%2Ftap-orange)](https://github.com/dakiquang/homebrew-tap)
-
-### ☕ Found it useful? Buy me a coffee
-
-If this tool saves you from signing in and out every day, a coffee keeps it maintained.
-Any amount helps. More options on the [donate page](https://dakiquang.github.io/donate/).
-
-| MoMo · VietQR | PayPal |
-|:---:|:---:|
-| <img src="https://dakiquang.github.io/donate/images/qr-momo.png" width="180" alt="MoMo and VietQR code"> | <img src="https://dakiquang.github.io/donate/images/qr-paypal.png" width="180" alt="PayPal QR code"> |
-| [![Mở MoMo](https://img.shields.io/badge/M%E1%BB%9F%20MoMo-%E2%86%92-A50064?style=for-the-badge)](https://me.momo.vn/dakiquang) | [![Open PayPal](https://img.shields.io/badge/Open%20PayPal-%E2%86%92-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/dakiquang) |
 
 ## Quick start
 
@@ -62,6 +55,65 @@ picks, not the one that sent it.
 
 `claude-desktop-twins` gives each account its own app identity, so macOS keeps them
 apart.
+
+## Free or Premium?
+
+Both use the same per-account apps. Premium is a menu bar app on top of the CLI; it does
+not replace it, and nothing in the CLI depends on it.
+
+| | Free CLI | Premium |
+|---|---|---|
+| Price | Free, MIT | $9.99 once, up to 3 Macs |
+| One app per account, own Dock icon and notifications | Yes | Yes |
+| Open an account | Terminal (`cdt open`), Dock, Spotlight | Also the menu bar, or ⌥1…⌥9 from anywhere |
+| Tell accounts apart | Set your own `.icns` with `cdt icon set` | Pick a colour; the icon gets that colour and the account's letter |
+| After a Claude Desktop update | `cdt rebuild` each account | One **Update all** button |
+| 5-hour and weekly limit left | No | Yes, per account (opt-in, needs Claude Code signed in with a Claude plan, not an API key) |
+| Claude Code tokens and estimated cost | No | Today and the last 7 days, per account |
+| Claude Code sessions | List them with `cdt sessions list` | Copy between accounts, with a backup first |
+| Add, remove and check accounts | Terminal (`cdt add`, `cdt doctor`) | A window with health checks and fixes |
+| macOS | 12 or later | 13 or later |
+| Network | None | Licence and app-update checks; limit refreshes (opt-in) run your own Claude Code, which sends one small request |
+
+**Switch accounts now and then? The free CLI is enough.**
+
+**Work in three or four accounts every day? Premium adds the menu bar, shortcuts and limits per account.**
+
+## Premium
+
+![Claude Desktop Twins Premium: the menu bar lists three example accounts with the 5-hour and weekly limit left and a shortcut each; the Dock shows Claude and three account copies with a teal W, a purple P and an orange C](docs/screenshots/premium-menu-dock.jpg)
+
+<sub>The menu is the real app with example accounts. The Dock is drawn to show how the icons look.</sub>
+
+Claude Desktop Twins Premium puts every account in the menu bar:
+
+- Open any account with one click, or ⌥1…⌥9 from any app.
+- See each account's 5-hour and weekly limit left. Opt-in: it is read from Claude Code on
+  your Mac, so the account must be signed in to Claude Code with a Claude plan, and each refresh sends one
+  tiny request through your own Claude Code, which uses a little of the limit.
+- Give each account a colour. Its Dock icon, Cmd-Tab entry and notifications get that
+  colour and its letter.
+- Press **Update all** after a Claude update. It asks before it stops a running Claude
+  Code session.
+- See Claude Code tokens and an estimated cost per account for today and the last 7 days,
+  plus a 5-hour activity block, all counted on your Mac from your transcripts.
+- Copy Claude Code sessions between accounts. It backs up first, overwrites nothing and
+  keeps archived sessions archived.
+- Add, remove and fix accounts from a window, without the terminal.
+
+It works on the accounts you already made with `cdt`.
+
+**$9.99 once** (regular price; the site shows any current offer), no subscription. Up to
+3 Macs, a 5-day free trial and a 14-day refund. macOS 13 or later.
+
+**[Try Premium free for 5 days →](https://claudedesktoptwins.com/)**
+
+No telemetry, and it reads no claude.ai tokens. It goes online to check your licence
+(activation sends the key and a Mac label: model and a short random id) and to check for
+app updates. Limit refreshes, when you turn them on, go through your own Claude Code.
+
+Already using `cdt sessions copy` from v0.1.0? That version keeps working; it stays
+available under the MIT licence.
 
 ## Usage
 
@@ -143,36 +195,6 @@ brew uninstall claude-desktop-twins
 
 Commands that change or delete things (`rebuild`, `remove`, `icon`) need the full
 account name. `open` and `sessions list` accept part of it.
-
-## Premium
-
-![Claude Desktop Twins Premium: the menu bar lists three example accounts with the 5-hour and weekly limit left and a shortcut each; the Dock shows Claude and three account copies with a teal W, a purple P and an orange C](docs/screenshots/premium-menu-dock.jpg)
-
-<sub>The menu is the real app with example accounts. The Dock is drawn to show how the icons look.</sub>
-
-The CLI is enough if you switch accounts now and then. If you live in three or four
-accounts every day, Claude Desktop Twins Premium puts them all in the menu bar, so you
-stop typing `cdt open` and stop guessing which Claude icon is which. It works on the
-accounts you already made with `cdt`.
-
-| You want to | Premium gives you |
-|---|---|
-| Open the right account fast | Every account in the menu bar. One click, or ⌥1…⌥9 from anywhere |
-| Know which account still has room | The 5-hour and weekly limit left for each account signed in to Claude Code (opt-in, read from Claude Code on your Mac; each refresh sends one tiny request through your own Claude Code, which uses a little of the limit) |
-| Tell accounts apart | Pick a colour and the account's Dock icon gets that colour and its letter, in Cmd-Tab and on its notifications too |
-| Catch up after a Claude update | One **Update all** button. It asks before it stops a running Claude Code session |
-| See what Claude Code used | Tokens and an estimated cost per account for today and the last 7 days, plus a 5-hour activity block estimated from your transcripts, all counted on your Mac |
-| Move Claude Code sessions | Copy sessions between accounts with a backup first. Nothing is overwritten and archived sessions stay archived |
-| Fix things without the terminal | Health checks with fixes, and adding or removing accounts from a window |
-
-**$9.99 once** (regular price; the site shows any current offer), no subscription. Up to 3 Macs, a 5-day free trial and a 14-day refund.
-macOS 13 or later. No telemetry, and it reads no claude.ai tokens.
-
-**[Try Premium free for 5 days](https://claudedesktoptwins.com/)**
-
-The free CLI stays MIT and keeps everything above; nothing in it depends on Premium.
-Already using `cdt sessions copy` from v0.1.0? That version keeps working; it stays
-available under the MIT licence.
 
 ## How it works
 
@@ -328,7 +350,11 @@ gửi thông báo (chọn Allow). Mở từng app một lần và đăng nhập 
 trở lên, Claude Desktop trong `/Applications` và Xcode Command Line Tools
 (`xcode-select --install`).
 
-Chuyển session Claude Code giữa các tài khoản có trong bản [Premium](#premium).
+**Bản miễn phí hay Premium?** CLI miễn phí (MIT) là đủ nếu bạn thỉnh thoảng mới đổi tài
+khoản. [Premium](#premium) ($9.99 một lần, dùng thử 5 ngày) là app trên menu bar: mở tài
+khoản bằng một cú bấm hoặc ⌥1…⌥9, xem limit 5 giờ và tuần còn lại, cập nhật tất cả bằng
+một nút, tô màu icon từng tài khoản và chép session Claude Code giữa các tài khoản. Xem
+[bảng so sánh](#free-or-premium).
 
 ### Câu hỏi thường gặp
 
@@ -357,6 +383,16 @@ Không, chỉ macOS.
 
 Thấy hữu ích thì [mời mình một ly cà phê](#-found-it-useful-buy-me-a-coffee) qua MoMo,
 VietQR hoặc PayPal nhé.
+
+## ☕ Found it useful? Buy me a coffee
+
+If this tool saves you from signing in and out every day, a coffee keeps it maintained.
+Any amount helps. More options on the [donate page](https://dakiquang.github.io/donate/).
+
+| MoMo · VietQR | PayPal |
+|:---:|:---:|
+| <img src="https://dakiquang.github.io/donate/images/qr-momo.png" width="180" alt="MoMo and VietQR code"> | <img src="https://dakiquang.github.io/donate/images/qr-paypal.png" width="180" alt="PayPal QR code"> |
+| [![Mở MoMo](https://img.shields.io/badge/M%E1%BB%9F%20MoMo-%E2%86%92-A50064?style=for-the-badge)](https://me.momo.vn/dakiquang) | [![Open PayPal](https://img.shields.io/badge/Open%20PayPal-%E2%86%92-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/dakiquang) |
 
 ## Contributing and support
 
