@@ -236,8 +236,8 @@ Apple Team ID, macOS still asks for keychain access after each rebuild.
   ([anthropics/claude-code#104732](https://github.com/anthropics/claude-code/issues/104732)).
   The issue suggests setting `"ccWorktreeReapAfterHours": 8760` under `preferences` in each
   account's `claude_desktop_config.json` (in its data folder) while that account is closed.
-  Not tested with these clones yet. Until then, commit often or keep each account in its own
-  checkout of the repository.
+  Not tested with these clones yet. Committing or backing up protects the work; a separate
+  checkout of the repository per account avoids the cleanup conflict.
 - The clones have no `claude://` link handler, so a link that ends in "Open Claude" goes to
   the original Claude.app, not to a clone. A sign-in that finishes that way does not reach
   the clone. Which sign-in methods finish inside the clone's own window is not checked yet;
