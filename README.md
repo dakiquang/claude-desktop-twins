@@ -229,6 +229,19 @@ Apple Team ID, macOS still asks for keychain access after each rebuild.
 - The Code tab in every account shares `~/.claude`, `~/.claude.json` and the Claude
   Code keychain item. Settings, skills and transcripts are shared, and some account
   details from one account can show up in another.
+- If two accounts run Code tab sessions with worktrees in the same repository, each
+  Claude Desktop instance can remove the other's worktree once it has sat unchanged for
+  24 hours, uncommitted changes included. This is a Claude Desktop bug that hits any two
+  instances started with `--user-data-dir`
+  ([anthropics/claude-code#104732](https://github.com/anthropics/claude-code/issues/104732)).
+  The issue suggests setting `"ccWorktreeReapAfterHours": 8760` under `preferences` in each
+  account's `claude_desktop_config.json` (in its data folder) while that account is closed.
+  Not tested with these clones yet. Until then, commit often or keep each account in its own
+  checkout of the repository.
+- The clones have no `claude://` link handler, so a link that ends in "Open Claude" goes to
+  the original Claude.app, not to a clone. A sign-in that finishes that way does not reach
+  the clone. Which sign-in methods finish inside the clone's own window is not checked yet;
+  please open an issue if one fails for you.
 - macOS only.
 
 If Claude Desktop ships its own multi-account support, `cdt doctor` will say so, and
