@@ -124,7 +124,8 @@ _list_json() {
       "\"state\":$(json_str "$(_list_state "$s")")" \
       "\"empty_data_dir\":$(account_is_empty "$s"; json_bool $?)" \
       "\"update_block\":$(json_str "$(update_block_state "$(account_data_dir "$s")")")" \
-      "\"icon\":$(json_str_or_null "$icon")")}"
+      "\"icon\":$(json_str_or_null "$icon")" \
+      "\"code_config_dir\":$(json_str_or_null "$(account_get "$s" CodeConfigDir 2>/dev/null)")")}"
     items="${items:+$items,}$item"
   done
   printf '{"schema":%s,"version":%s,"claude_app":%s,"claude_version":%s,"accounts":[%s]}\n' \
