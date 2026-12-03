@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
+### Added
+
+- An account can have its own Claude Code folder: set `CodeConfigDir` in the account's
+  file and run `cdt rebuild <account>`. The clone then starts with `CLAUDE_CONFIG_DIR`
+  set to that folder, so its Code tab keeps its own sign-in, settings and sessions.
+  `cdt list --json` reports the folder, and `cdt remove --purge` leaves it in place.
+
 ## [0.3.5] - 2026-12-01
 
 ### Fixed
