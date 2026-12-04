@@ -43,6 +43,8 @@ Command Line Tools (`xcode-select --install`) to build a small helper.
 Unofficial. Not affiliated with Anthropic. Tested with Claude Desktop 5.11492.5 on macOS
 (Apple silicon), November 2026.
 
+If it saves you a sign-out, a ⭐ on this repo helps other Mac users find it.
+
 ## Why Claude Desktop needs this
 
 Claude Desktop signs in to one account at a time. To use another account you sign out
@@ -386,7 +388,7 @@ Code riêng (`CodeConfigDir`). Xem mục [Limits](#limits).
 **Có chạy trên Windows hay Linux không?**
 Không, chỉ macOS.
 
-Thấy hữu ích thì [mời mình một ly cà phê](#-found-it-useful-buy-me-a-coffee) qua MoMo,
+Thấy hữu ích thì bấm ⭐ cho repo để người khác dễ tìm thấy, hoặc [mời mình một ly cà phê](#-found-it-useful-buy-me-a-coffee) qua MoMo,
 VietQR hoặc PayPal nhé.
 
 ## ☕ Found it useful? Buy me a coffee
