@@ -108,7 +108,7 @@ It works on the accounts you already made with `cdt`.
 **$9.99 once** (regular price; the site shows any current offer), no subscription. Up to
 3 Macs, a 5-day free trial and a 14-day refund. macOS 13 or later.
 
-**[Try Premium free for 5 days →](https://claudedesktoptwins.com/)**
+**[Try Premium free for 5 days →](https://claudedesktoptwins.com/?utm_source=readme)**
 
 No telemetry, and it reads no claude.ai tokens. It goes online to check your licence
 (activation sends the key and a Mac label: model and a short random id) and to check for
