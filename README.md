@@ -40,8 +40,8 @@ for notification permission. Open each app once and sign in to its account.
 Requirements: macOS 12 or later, Claude Desktop in `/Applications`, and the Xcode
 Command Line Tools (`xcode-select --install`) to build a small helper.
 
-Unofficial. Not affiliated with Anthropic. Tested with Claude Desktop 5.11492.5 on macOS
-(Apple silicon), November 2026.
+Unofficial. Not affiliated with Anthropic. Tested with Claude Desktop 18.35363.0 on macOS
+26.5 (Apple silicon), December 2026.
 
 If it saves you a sign-out, a ⭐ on this repo helps other Mac users find it.
 
