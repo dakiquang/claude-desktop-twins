@@ -43,7 +43,7 @@ Command Line Tools (`xcode-select --install`) to build a small helper.
 Unofficial. Not affiliated with Anthropic. Tested with Claude Desktop 18.35363.0 on macOS
 26.5 (Apple silicon), December 2026.
 
-If it saves you a sign-out, a ⭐ on this repo helps other Mac users find it.
+If this saved you from signing out of Claude every time you switch accounts, a star on this repo helps other people find it. I made it as an unofficial tool, so there is no marketing behind it.
 
 ## Why Claude Desktop needs this
 
