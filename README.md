@@ -40,6 +40,9 @@ for notification permission. Open each app once and sign in to its account.
 Requirements: macOS 12 or later, Claude Desktop in `/Applications`, and the Xcode
 Command Line Tools (`xcode-select --install`) to build a small helper.
 
+Install steps, common commands and known limitations:
+[free CLI for multiple Claude accounts](https://claudedesktoptwins.com/free-cli/?utm_source=readme).
+
 Unofficial. Not affiliated with Anthropic. Tested with Claude Desktop 18.35363.0 on macOS
 26.5 (Apple silicon), December 2026.
 
@@ -56,7 +59,8 @@ icon and one notification setting, and a notification click opens whichever copy
 picks, not the one that sent it.
 
 `claude-desktop-twins` gives each account its own app identity, so macOS keeps them
-apart.
+apart. Every way to run several accounts, free ones first:
+[multiple Claude Desktop accounts on one Mac](https://claudedesktoptwins.com/multiple-claude-desktop/?utm_source=readme).
 
 ## Free or Premium?
 
@@ -158,7 +162,9 @@ cdt sessions list work --json
 
 ![cdt sessions list for plain Claude.app](docs/screenshots/sessions.png)
 
-Copying sessions from one account to another is part of [Premium](#premium).
+Copying sessions from one account to another is part of [Premium](#premium). How it works,
+and what you can do for free:
+[transfer Claude Code sessions to another account](https://claudedesktoptwins.com/move-claude-code-sessions-between-accounts/?utm_source=readme).
 
 ### Import an existing profile
 
@@ -301,6 +307,7 @@ Both approaches are valid. This one picks correct notifications over automatic u
 Install the tool, then run `cdt add` once per account, for example
 `cdt add work@example.com` and `cdt add personal@example.com`. Each account gets its own
 app in `~/Applications/Claude Desktop Twins/`. Open both and sign in once in each.
+Step by step: [two Claude accounts on one Mac](https://claudedesktoptwins.com/two-claude-accounts-on-mac/?utm_source=readme).
 
 ### Can I switch Claude Desktop accounts without signing out?
 
@@ -330,6 +337,25 @@ transcripts) unless an account has its own Claude Code folder. See [Limits](#lim
 Open the original Claude.app so it installs the update, then run
 `cdt rebuild <account>` for each account that `cdt list` marks as stale. Until then the
 account keeps working on its older version.
+
+### Can I use two Claude Code accounts in the terminal?
+
+Yes, without this tool, for Claude plan sign-ins. Point each terminal at its own folder
+with `CLAUDE_CONFIG_DIR`, for example `CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude`, and
+sign in once in each. If `ANTHROPIC_API_KEY` is set in your shell, every folder uses that
+key once you approve it. Two Claude Console sign-ins without an API key do not separate
+by folder. Details:
+[Claude Code with multiple accounts](https://claudedesktoptwins.com/claude-code-multiple-accounts/?utm_source=readme).
+
+### Are multiple Claude accounts allowed?
+
+The terms I read set no number of accounts per person, and one phone number can verify
+at most three. They bar sharing an account, making accounts to avoid detection or get
+around a ban, and bypassing restrictions in Anthropic's products. I read a usage limit as
+one of those restrictions, so this tool never switches account when a limit is reached.
+Anthropic decides how its terms apply, and this is not legal advice. The quotes and links
+are on the site:
+[are multiple Claude accounts allowed](https://claudedesktoptwins.com/are-multiple-claude-accounts-allowed/?utm_source=readme).
 
 ### Does it work on Windows or Linux?
 
