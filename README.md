@@ -343,7 +343,7 @@ account keeps working on its older version.
 Yes, without this tool, for Claude plan sign-ins. Point each terminal at its own folder
 with `CLAUDE_CONFIG_DIR`, for example `CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude`, and
 sign in once in each. If `ANTHROPIC_API_KEY` is set in your shell, every folder uses that
-key. Two Claude Console sign-ins without an API key do not separate by folder. Details:
+key once you approve it. Two Claude Console sign-ins without an API key do not separate by folder. Details:
 [Claude Code with multiple accounts](https://claudedesktoptwins.com/claude-code-multiple-accounts/?utm_source=readme).
 
 ### Are multiple Claude accounts allowed?
@@ -353,7 +353,8 @@ at most three. They bar sharing an account, making accounts to avoid detection o
 around a ban, and bypassing restrictions in Anthropic's products. I read a usage limit as
 one of those restrictions, so this tool never switches account when a limit is reached.
 Anthropic decides how its terms apply, and this is not legal advice. The quotes and links
-are on the site: [are multiple Claude accounts allowed](https://claudedesktoptwins.com/are-multiple-claude-accounts-allowed/?utm_source=readme).
+are on the site:
+[are multiple Claude accounts allowed](https://claudedesktoptwins.com/are-multiple-claude-accounts-allowed/?utm_source=readme).
 
 ### Does it work on Windows or Linux?
 
