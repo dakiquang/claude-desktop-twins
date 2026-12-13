@@ -40,7 +40,7 @@ for notification permission. Open each app once and sign in to its account.
 Requirements: macOS 12 or later, Claude Desktop in `/Applications`, and the Xcode
 Command Line Tools (`xcode-select --install`) to build a small helper.
 
-All commands and limits of the free CLI: [free CLI for multiple Claude accounts](https://claudedesktoptwins.com/free-cli/?utm_source=readme).
+Install steps, common commands and the main limits: [free CLI for multiple Claude accounts](https://claudedesktoptwins.com/free-cli/?utm_source=readme).
 
 Unofficial. Not affiliated with Anthropic. Tested with Claude Desktop 18.35363.0 on macOS
 26.5 (Apple silicon), December 2026.
@@ -343,7 +343,8 @@ for example `CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude`. Details:
 
 ### Are multiple Claude accounts allowed?
 
-That is up to Anthropic's terms for your plan. I quoted and linked the relevant
+The terms I read set no number of accounts per person. They bar sharing an account and
+creating accounts to get around a ban. Not legal advice. I quoted and linked the relevant
 lines here: [are multiple Claude accounts allowed](https://claudedesktoptwins.com/are-multiple-claude-accounts-allowed/?utm_source=readme).
 
 ### Does it work on Windows or Linux?
