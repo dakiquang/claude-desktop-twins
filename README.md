@@ -73,7 +73,7 @@ not replace it, and nothing in the CLI depends on it.
 | One app per account, own Dock icon and notifications | Yes | Yes |
 | Open an account | Terminal (`cdt open`), Dock, Spotlight | Also the menu bar, or ⌥1…⌥9 from anywhere |
 | Tell accounts apart | Set your own `.icns` with `cdt icon set` | Pick a colour; the icon gets that colour and the account's letter |
-| After a Claude Desktop update | `cdt rebuild` each account | One **Update all** button |
+| After a Claude Desktop update | `cdt rebuild` each account, by hand | Accounts update on their own; one running a Claude Code session waits for you (or press **Update all**) |
 | 5-hour and weekly limit left | No | Yes, per account (opt-in, needs Claude Code signed in with a Claude plan, not an API key) |
 | Claude Code tokens and estimated cost | No | Today and the last 7 days, per account |
 | Claude Code sessions | List them with `cdt sessions list` | Copy between accounts, with a backup first |
