@@ -1,6 +1,5 @@
 use std::path::PathBuf;
 
-use regex::Regex;
 use serde::{Deserialize, Serialize};
 
 use crate::error::CdtError;
@@ -153,17 +152,28 @@ impl Registry {
     }
 }
 
-/// Validate a slug against `^[a-z0-9][a-z0-9-]{0,31}$`.
+/// Validate a slug: 1–32 chars, `[a-z0-9][a-z0-9-]*`, no leading hyphen.
 fn validate_slug(slug: &str) -> Result<(), CdtError> {
-    let re = Regex::new(r"^[a-z0-9][a-z0-9-]{0,31}$").unwrap();
-    if !re.is_match(slug) {
+    if slug.is_empty() || slug.len() > 32 {
         return Err(CdtError::InvalidSlug(slug.to_string()));
+    }
+    let mut chars = slug.chars();
+    // First char: lowercase or digit, not hyphen.
+    let first = chars.next().unwrap();
+    if !first.is_ascii_lowercase() && !first.is_ascii_digit() {
+        return Err(CdtError::InvalidSlug(slug.to_string()));
+    }
+    // Remaining chars: lowercase, digit, or hyphen.
+    for c in chars {
+        if !c.is_ascii_lowercase() && !c.is_ascii_digit() && c != '-' {
+            return Err(CdtError::InvalidSlug(slug.to_string()));
+        }
     }
     Ok(())
 }
 
 /// Convenience: read schema version from the file without loading accounts.
-pub fn read_schema_version(path: &PathBuf) -> Result<Option<u32>, CdtError> {
+pub fn read_schema_version(path: &std::path::Path) -> Result<Option<u32>, CdtError> {
     if !path.exists() {
         return Ok(None);
     }
@@ -277,26 +287,61 @@ mod tests {
     }
 
     #[test]
-    fn invalid_slug_rejected() {
+    fn invalid_slug_empty_rejected() {
         let tmp = TempDir::with_prefix("cdt-reg-").unwrap();
         let paths = make_paths(&tmp);
         let reg = Registry::new(paths);
+        let err = reg.add(make_account("", "Bad")).unwrap_err();
+        assert!(matches!(err, CdtError::InvalidSlug(_)));
+    }
 
-        let bad_slugs = vec![
-            "",
-            "UPPERCASE",
-            "has space",
-            "-start",
-            "waytoolongslugthatisover32chars!!",
-        ];
-        for slug in bad_slugs {
-            let err = reg.add(make_account(slug, "Bad")).unwrap_err();
-            assert!(
-                matches!(err, CdtError::InvalidSlug(_)),
-                "slug '{}' should be rejected",
-                slug
-            );
-        }
+    #[test]
+    fn invalid_slug_uppercase_rejected() {
+        let tmp = TempDir::with_prefix("cdt-reg-").unwrap();
+        let paths = make_paths(&tmp);
+        let reg = Registry::new(paths);
+        let err = reg.add(make_account("UPPER", "Bad")).unwrap_err();
+        assert!(matches!(err, CdtError::InvalidSlug(_)));
+    }
+
+    #[test]
+    fn invalid_slug_space_rejected() {
+        let tmp = TempDir::with_prefix("cdt-reg-").unwrap();
+        let paths = make_paths(&tmp);
+        let reg = Registry::new(paths);
+        let err = reg.add(make_account("has space", "Bad")).unwrap_err();
+        assert!(matches!(err, CdtError::InvalidSlug(_)));
+    }
+
+    #[test]
+    fn invalid_slug_leading_hyphen_rejected() {
+        let tmp = TempDir::with_prefix("cdt-reg-").unwrap();
+        let paths = make_paths(&tmp);
+        let reg = Registry::new(paths);
+        let err = reg.add(make_account("-start", "Bad")).unwrap_err();
+        assert!(matches!(err, CdtError::InvalidSlug(_)));
+    }
+
+    #[test]
+    fn slug_32_chars_accepted() {
+        let tmp = TempDir::with_prefix("cdt-reg-").unwrap();
+        let paths = make_paths(&tmp);
+        let reg = Registry::new(paths);
+        let slug32 = "a".repeat(32);
+        reg.add(make_account(&slug32, "OK")).unwrap();
+        let list = reg.list().unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].slug, slug32);
+    }
+
+    #[test]
+    fn slug_33_chars_rejected() {
+        let tmp = TempDir::with_prefix("cdt-reg-").unwrap();
+        let paths = make_paths(&tmp);
+        let reg = Registry::new(paths);
+        let slug33 = "a".repeat(33);
+        let err = reg.add(make_account(&slug33, "Bad")).unwrap_err();
+        assert!(matches!(err, CdtError::InvalidSlug(_)));
     }
 
     #[test]

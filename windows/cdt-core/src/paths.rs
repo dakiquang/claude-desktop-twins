@@ -47,7 +47,8 @@ impl Paths {
         };
 
         let paths = Paths { root };
-        // Ensure the directory exists during tests.
+        // Ensure the directory exists so callers do not get I/O errors
+        // on first use (read, create, or list).
         std::fs::create_dir_all(&paths.root)?;
         Ok(paths)
     }
