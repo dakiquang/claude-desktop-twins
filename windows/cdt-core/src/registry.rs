@@ -57,9 +57,7 @@ impl Registry {
         if !path.exists() {
             return Ok(Vec::new());
         }
-        let file = std::fs::File::open(&path)?;
-        let data: RegistryFile = serde_json::from_reader(file)?;
-        Ok(data.accounts)
+        Ok(read_registry(&path)?.accounts)
     }
 
     /// Add a new account. Fails if a slug already exists.
@@ -120,13 +118,12 @@ impl Registry {
         let lock_path = path.with_extension("json.lock");
         let lock_file = std::fs::File::create(&lock_path)?;
         fs4::fs_std::FileExt::lock_exclusive(&lock_file)
-            .map_err(|e| CdtError::LockTimeout(e.to_string()))?;
+            .map_err(|e| CdtError::Lock(e.to_string()))?;
 
-        // Read current accounts under the lock.
+        // Read current accounts under the lock. A file written by a newer
+        // version is refused before any change, so it is never downgraded.
         let mut accounts = if path.exists() {
-            let file = std::fs::File::open(&path)?;
-            let data: RegistryFile = serde_json::from_reader(file)?;
-            data.accounts
+            read_registry(&path)?.accounts
         } else {
             Vec::new()
         };
@@ -150,6 +147,16 @@ impl Registry {
         // Lock is released when `lock_file` is dropped.
         Ok(())
     }
+}
+
+/// Read `accounts.json`, refusing a schema newer than [`CURRENT_SCHEMA`].
+fn read_registry(path: &std::path::Path) -> Result<RegistryFile, CdtError> {
+    let file = std::fs::File::open(path)?;
+    let data: RegistryFile = serde_json::from_reader(file)?;
+    if data.schema > CURRENT_SCHEMA {
+        return Err(CdtError::UnsupportedSchema(data.schema));
+    }
+    Ok(data)
 }
 
 /// Validate a slug: 1–32 chars, `[a-z0-9][a-z0-9-]*`, no leading hyphen.
@@ -375,6 +382,38 @@ mod tests {
         slugs.sort();
         slugs.dedup();
         assert_eq!(slugs.len(), 100, "no duplicate slugs");
+    }
+
+    #[test]
+    fn newer_schema_is_never_rewritten() {
+        let tmp = TempDir::with_prefix("cdt-reg-").unwrap();
+        let paths = make_paths(&tmp);
+        let file = paths.accounts_file();
+        let original = r##"{
+  "schema": 2,
+  "accounts": [
+    {
+      "slug": "work",
+      "label": "Work",
+      "color": "#ff0000",
+      "profile_dir": "C:\\Users\\test\\profiles\\work",
+      "added_in_schema_2": true
+    }
+  ]
+}"##;
+        std::fs::write(&file, original).unwrap();
+        let reg = Registry::new(paths);
+
+        let errors = [
+            reg.add(make_account("home", "Home")).unwrap_err(),
+            reg.update(make_account("work", "Office")).unwrap_err(),
+            reg.remove("work").unwrap_err(),
+            reg.list().unwrap_err(),
+        ];
+        for err in errors {
+            assert!(matches!(err, CdtError::UnsupportedSchema(2)), "{err}");
+        }
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), original);
     }
 
     #[test]

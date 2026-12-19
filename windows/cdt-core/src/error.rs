@@ -1,6 +1,7 @@
 /// Error type for all `cdt-core` operations.
 ///
-/// Every public function in this crate returns `Result<T, CdtError>`.
+/// Every public function that can fail returns `Result<T, CdtError>`.
+/// Infallible accessors and constructors return their value directly.
 #[derive(Debug, thiserror::Error)]
 pub enum CdtError {
     #[error("I/O error: {0}")]
@@ -21,8 +22,11 @@ pub enum CdtError {
     #[error("account already exists: {0}")]
     AccountAlreadyExists(String),
 
-    #[error("lock timeout: {0}")]
-    LockTimeout(String),
+    #[error("cannot lock the registry: {0}")]
+    Lock(String),
+
+    #[error("accounts.json has schema {0}, newer than this version supports")]
+    UnsupportedSchema(u32),
 
     #[error("XML parse error: {0}")]
     Xml(String),
