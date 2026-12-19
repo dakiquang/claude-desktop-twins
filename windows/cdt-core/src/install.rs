@@ -32,29 +32,30 @@ pub enum ClaudeInstall {
 /// [`msix_from_install_dir`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppxIdentity {
-    /// `Identity@Name`, e.g. `"Claude"` or `"AnthropicPBC.Claude"`.
+    /// `Identity` Name attribute, e.g. `"Claude"` or `"AnthropicPBC.Claude"`.
     pub name: String,
-    /// `Identity@Version`, e.g. `"2024.12.1.0"`.
+    /// `Identity` Version attribute, e.g. `"2024.12.1.0"`.
     pub version: String,
-    /// `Application@Id`, e.g. `"App"` or `"ClaudeDesktop"`.
+    /// `Application` Id attribute, e.g. `"App"` or `"ClaudeDesktop"`.
     pub app_id: String,
-    /// `Application@Executable`, e.g. `"Claude.exe"`.
+    /// `Application` Executable attribute, e.g. `"Claude.exe"`.
     pub executable: String,
 }
 
 /// Parse an AppxManifest.xml and extract identity fields.
 ///
-/// Reads `Identity@Name`, `Identity@Version`, `Application@Id`, and
-/// `Application@Executable`. Returns an error if any field is missing.
+/// Reads the Name and Version attributes of the `Identity` element, and
+/// the Id and Executable attributes of the `Application` element.
+/// Returns an error if any field is missing.
 pub fn parse_appx_manifest(xml: &str) -> Result<AppxIdentity, CdtError> {
     let name = extract_xml_attr(xml, "Identity", "Name")
-        .ok_or_else(|| CdtError::Xml("missing Identity@Name".into()))?;
+        .ok_or_else(|| CdtError::Xml("missing Identity Name attribute".into()))?;
     let version = extract_xml_attr(xml, "Identity", "Version")
-        .ok_or_else(|| CdtError::Xml("missing Identity@Version".into()))?;
+        .ok_or_else(|| CdtError::Xml("missing Identity Version attribute".into()))?;
     let app_id = extract_xml_attr(xml, "Application", "Id")
-        .ok_or_else(|| CdtError::Xml("missing Application@Id".into()))?;
+        .ok_or_else(|| CdtError::Xml("missing Application Id attribute".into()))?;
     let executable = extract_xml_attr(xml, "Application", "Executable")
-        .ok_or_else(|| CdtError::Xml("missing Application@Executable".into()))?;
+        .ok_or_else(|| CdtError::Xml("missing Application Executable attribute".into()))?;
 
     Ok(AppxIdentity {
         name,
@@ -68,7 +69,7 @@ pub fn parse_appx_manifest(xml: &str) -> Result<AppxIdentity, CdtError> {
 ///
 /// The family name is derived from the directory name, which follows the
 /// pattern `<Name>_<Version>_<Arch>__<PublisherId>`.
-/// Family = `<Identity@Name>_<PublisherId>`.
+/// Family = `{Identity Name}_{PublisherId}`.
 pub fn msix_from_install_dir(dir: &Path, manifest_xml: &str) -> Result<ClaudeInstall, CdtError> {
     let id = parse_appx_manifest(manifest_xml)?;
 
@@ -77,15 +78,12 @@ pub fn msix_from_install_dir(dir: &Path, manifest_xml: &str) -> Result<ClaudeIns
         .and_then(|n| n.to_str())
         .ok_or_else(|| CdtError::Xml("invalid install directory name".into()))?;
 
-    let publisher_id = dir_name
-        .split("__")
-        .nth(1)
-        .ok_or_else(|| {
-            CdtError::Xml(format!(
-                "directory name '{}' missing '__' separator for PublisherId",
-                dir_name
-            ))
-        })?;
+    let publisher_id = dir_name.split("__").nth(1).ok_or_else(|| {
+        CdtError::Xml(format!(
+            "directory name '{}' missing '__' separator for PublisherId",
+            dir_name
+        ))
+    })?;
 
     let family = format!("{}_{}", id.name, publisher_id);
     let aumid = format!("{}!{}", family, id.app_id);
@@ -108,7 +106,11 @@ pub fn squirrel_from_root(root: &Path) -> Result<ClaudeInstall, CdtError> {
     let mut best_version: Option<(PathBuf, Vec<u32>)> = None;
 
     let entries = std::fs::read_dir(root).map_err(|e| {
-        CdtError::Logic(format!("cannot read squirrel dir {}: {}", root.display(), e))
+        CdtError::Logic(format!(
+            "cannot read squirrel dir {}: {}",
+            root.display(),
+            e
+        ))
     })?;
 
     for entry in entries {
@@ -327,7 +329,8 @@ mod tests {
 
     #[test]
     fn msix_from_dir_claude() {
-        let dir = Path::new("C:\\Program Files\\WindowsApps\\Claude_2024.12.1.0_x64__pzs8sxrjxfjjc");
+        let dir =
+            Path::new("C:\\Program Files\\WindowsApps\\Claude_2024.12.1.0_x64__pzs8sxrjxfjjc");
         let install = msix_from_install_dir(dir, MANIFEST_CLAUDE).unwrap();
         let expected_exe = dir.join("Claude.exe");
         match install {
@@ -348,7 +351,9 @@ mod tests {
 
     #[test]
     fn msix_from_dir_anthropic() {
-        let dir = Path::new("C:\\Program Files\\WindowsApps\\AnthropicPBC.Claude_1.2.3.0_x64__fnn82j28hfe8t");
+        let dir = Path::new(
+            "C:\\Program Files\\WindowsApps\\AnthropicPBC.Claude_1.2.3.0_x64__fnn82j28hfe8t",
+        );
         let install = msix_from_install_dir(dir, MANIFEST_ANTHROPIC).unwrap();
         match install {
             ClaudeInstall::Msix {
