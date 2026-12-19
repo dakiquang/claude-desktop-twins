@@ -44,6 +44,11 @@ USAGE
 
 cmd="${1:-}"
 [ $# -gt 0 ] && shift
+# A help flag anywhere after the command prints usage, so "cdt add --help" never reads
+# "--help" as an account name and builds an app for it.
+for arg in "$@"; do
+  case "$arg" in -h|--help) usage; exit 0 ;; esac
+done
 case "$cmd" in
   -h|--help|help) usage ;;
   -V|--version|version) echo "$CDT_NAME $CDT_VERSION" ;;
