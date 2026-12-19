@@ -299,6 +299,28 @@ cdt_version() { sed -n 's/^CDT_VERSION="\(.*\)"$/\1/p' "$REPO_ROOT/lib/common.sh
   [ "$status" -eq 1 ]
 }
 
+@test "a subcommand with --help or -h prints usage and creates nothing" {
+  for flag in --help -h; do
+    run "$CDT" add "$flag"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Usage:"* ]] || false
+    run "$CDT" remove "$flag"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Usage:"* ]] || false
+  done
+  run "$CDT" list
+  [[ "$output" != *"help"* ]] || false
+  [ ! -e "$DATA_ROOT/profiles/help" ]
+  [ ! -e "$DATA_ROOT/profiles/h" ]
+}
+
+@test "add rejects a name that starts with a dash" {
+  run "$CDT" add -work
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"must not start with a dash"* ]] || false
+  [ ! -e "$DATA_ROOT/profiles/work" ]
+}
+
 @test "add rejects the name reserved for the Premium app, in any case or punctuation" {
   for name in premium Premium PRE-MIUM; do
     run "$CDT" add "$name"
