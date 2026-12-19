@@ -2,6 +2,8 @@
 
 **Stop signing out of Claude every time you switch between work, personal and client accounts.**
 
+[![Watch the 1-minute demo: two Claude accounts on one Mac, and a notification that opens the right one](docs/demo-video.jpg)](https://www.youtube.com/watch?v=TXxQ17E2irs)
+
 Claude Desktop signs in to one account at a time. `claude-desktop-twins` (command `cdt`)
 turns each Claude account into its own Mac app, so they all stay signed in side by side.
 
