@@ -74,13 +74,19 @@ mod tests {
     use super::*;
     use tempfile::TempDir;
 
+    /// The only test that touches `CDT_HOME`: tests run on parallel threads,
+    /// so a second one could see this value or the unset fallback.
     #[test]
-    fn resolve_uses_cdt_home() {
+    fn resolve_uses_cdt_home_and_creates_it() {
         let tmp = TempDir::with_prefix("cdt-test-").unwrap();
-        std::env::set_var("CDT_HOME", tmp.path());
-        let paths = Paths::resolve().unwrap();
-        assert_eq!(paths.root, tmp.path());
+        let cdt_home = tmp.path().join("ClaudeDesktopTwins");
+        std::env::set_var("CDT_HOME", &cdt_home);
+        let resolved = Paths::resolve();
         std::env::remove_var("CDT_HOME");
+
+        let paths = resolved.unwrap();
+        assert_eq!(paths.root, cdt_home);
+        assert!(paths.root.is_dir());
     }
 
     #[test]
@@ -105,15 +111,5 @@ mod tests {
         let tmp = TempDir::with_prefix("cdt-test-").unwrap();
         let paths = Paths::with_root(tmp.path().to_path_buf()).unwrap();
         assert_eq!(paths.backups_dir(), tmp.path().join("backups"));
-    }
-
-    #[test]
-    fn root_is_created() {
-        let tmp = TempDir::with_prefix("cdt-test-").unwrap();
-        let cdt_home = tmp.path().join("ClaudeDesktopTwins");
-        std::env::set_var("CDT_HOME", &cdt_home);
-        let paths = Paths::resolve().unwrap();
-        assert!(paths.root.exists());
-        std::env::remove_var("CDT_HOME");
     }
 }
