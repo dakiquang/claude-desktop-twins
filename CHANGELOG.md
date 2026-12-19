@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `cdt add --help` no longer builds an account called "--help". `-h` or `--help` after
+  any command prints the usage and exits.
+
+### Changed
+
+- An account name can no longer start with a dash, so a mistyped option never becomes
+  an account.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
