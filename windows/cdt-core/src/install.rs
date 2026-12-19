@@ -69,7 +69,8 @@ pub fn parse_appx_manifest(xml: &str) -> Result<AppxIdentity, CdtError> {
 ///
 /// The family name is derived from the directory name, which follows the
 /// pattern `<Name>_<Version>_<Arch>__<PublisherId>`.
-/// Family = `{Identity Name}_{PublisherId}`.
+/// Family = `{Identity Name}_{PublisherId}`. The directory's Name and Version
+/// must match the manifest, otherwise the directory belongs to another package.
 pub fn msix_from_install_dir(dir: &Path, manifest_xml: &str) -> Result<ClaudeInstall, CdtError> {
     let id = parse_appx_manifest(manifest_xml)?;
 
@@ -78,12 +79,26 @@ pub fn msix_from_install_dir(dir: &Path, manifest_xml: &str) -> Result<ClaudeIns
         .and_then(|n| n.to_str())
         .ok_or_else(|| CdtError::Xml("invalid install directory name".into()))?;
 
-    let publisher_id = dir_name.split("__").nth(1).ok_or_else(|| {
+    let bad_dir = || {
         CdtError::Xml(format!(
-            "directory name '{}' missing '__' separator for PublisherId",
+            "directory name '{}' is not <Name>_<Version>_<Arch>__<PublisherId>",
             dir_name
         ))
-    })?;
+    };
+    let (package, publisher_id) = dir_name.split_once("__").ok_or_else(bad_dir)?;
+    let parts: Vec<&str> = package.split('_').collect();
+    let [dir_package_name, dir_version, arch] = parts[..] else {
+        return Err(bad_dir());
+    };
+    if arch.is_empty() || publisher_id.is_empty() || publisher_id.contains('_') {
+        return Err(bad_dir());
+    }
+    if dir_package_name != id.name || dir_version != id.version {
+        return Err(CdtError::Xml(format!(
+            "directory '{}' does not match manifest identity {} {}",
+            dir_name, id.name, id.version
+        )));
+    }
 
     let family = format!("{}_{}", id.name, publisher_id);
     let aumid = format!("{}!{}", family, id.app_id);
@@ -120,10 +135,9 @@ pub fn squirrel_from_root(root: &Path) -> Result<ClaudeInstall, CdtError> {
         let name = entry.file_name();
         let name_str = name.to_string_lossy();
         if let Some(ver_str) = name_str.strip_prefix("app-") {
-            let parts = parse_semver(ver_str);
-            if parts.is_empty() {
-                continue; // not a valid semver
-            }
+            let Some(parts) = parse_semver(ver_str) else {
+                continue; // not a plain numeric version
+            };
             let path = entry.path();
             match &best_version {
                 None => best_version = Some((path, parts)),
@@ -165,6 +179,10 @@ pub fn squirrel_from_root(root: &Path) -> Result<ClaudeInstall, CdtError> {
 // ── helpers ────────────────────────────────────────────────────────────
 
 /// Extract an attribute value from an XML element.
+///
+/// The attribute name must follow whitespace, so `Id` does not match
+/// `ParentId`. Spaces around `=` and XML entities are not handled; the real
+/// manifest from the Windows spike decides whether a full parser is needed.
 fn extract_xml_attr(xml: &str, element: &str, attr: &str) -> Option<String> {
     let open = format!("<{}", element);
     let mut search_from = 0;
@@ -182,7 +200,14 @@ fn extract_xml_attr(xml: &str, element: &str, attr: &str) -> Option<String> {
 
         let patterns = [format!("{}=\"", attr), format!("{}='", attr)];
         for pat in &patterns {
-            if let Some(pos) = tag_content.find(pat.as_str()) {
+            for (pos, _) in tag_content.match_indices(pat.as_str()) {
+                let after_space = tag_content[..pos]
+                    .chars()
+                    .next_back()
+                    .is_some_and(char::is_whitespace);
+                if !after_space {
+                    continue;
+                }
                 let val_start = pos + pat.len();
                 let quote_char = &pat[pat.len() - 1..];
                 let val_rest = &tag_content[val_start..];
@@ -196,9 +221,20 @@ fn extract_xml_attr(xml: &str, element: &str, attr: &str) -> Option<String> {
     None
 }
 
-/// Split a semver-like string into numeric parts for comparison.
-fn parse_semver(s: &str) -> Vec<u32> {
-    s.split('.').filter_map(|p| p.parse::<u32>().ok()).collect()
+/// Split a version such as `1.10.0` into numeric parts for comparison.
+///
+/// Returns `None` when any part is not a plain number (`9.bad.0`,
+/// `1.3.0-beta.1`), so such folders are never picked as the newest install.
+fn parse_semver(s: &str) -> Option<Vec<u32>> {
+    s.split('.')
+        .map(|p| {
+            if !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) {
+                p.parse::<u32>().ok()
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 /// Compare two semver part slices numerically.
@@ -327,11 +363,16 @@ mod tests {
 
     // ── msix_from_install_dir tests ──
 
+    /// Joined rather than written as one string, so the folder name is the
+    /// last path component on macOS too, where `\` is not a separator.
+    fn apps_dir(name: &str) -> PathBuf {
+        Path::new("C:\\Program Files\\WindowsApps").join(name)
+    }
+
     #[test]
     fn msix_from_dir_claude() {
-        let dir =
-            Path::new("C:\\Program Files\\WindowsApps\\Claude_2024.12.1.0_x64__pzs8sxrjxfjjc");
-        let install = msix_from_install_dir(dir, MANIFEST_CLAUDE).unwrap();
+        let dir = apps_dir("Claude_2024.12.1.0_x64__pzs8sxrjxfjjc");
+        let install = msix_from_install_dir(&dir, MANIFEST_CLAUDE).unwrap();
         let expected_exe = dir.join("Claude.exe");
         match install {
             ClaudeInstall::Msix {
@@ -351,10 +392,8 @@ mod tests {
 
     #[test]
     fn msix_from_dir_anthropic() {
-        let dir = Path::new(
-            "C:\\Program Files\\WindowsApps\\AnthropicPBC.Claude_1.2.3.0_x64__fnn82j28hfe8t",
-        );
-        let install = msix_from_install_dir(dir, MANIFEST_ANTHROPIC).unwrap();
+        let dir = apps_dir("AnthropicPBC.Claude_1.2.3.0_x64__fnn82j28hfe8t");
+        let install = msix_from_install_dir(&dir, MANIFEST_ANTHROPIC).unwrap();
         match install {
             ClaudeInstall::Msix {
                 family,
@@ -373,9 +412,38 @@ mod tests {
 
     #[test]
     fn msix_bad_dir_name_no_double_underscore() {
-        let dir = Path::new("C:\\bad\\Claude_1.0_x64");
-        let err = msix_from_install_dir(dir, MANIFEST_CLAUDE).unwrap_err();
+        let dir = apps_dir("Claude_1.0_x64");
+        let err = msix_from_install_dir(&dir, MANIFEST_CLAUDE).unwrap_err();
         assert!(matches!(err, CdtError::Xml(_)));
+    }
+
+    #[test]
+    fn msix_dir_without_version_and_arch_is_error() {
+        let dir = apps_dir("Claude__wrong");
+        let err = msix_from_install_dir(&dir, MANIFEST_CLAUDE).unwrap_err();
+        assert!(matches!(err, CdtError::Xml(_)));
+    }
+
+    #[test]
+    fn msix_dir_of_another_package_is_error() {
+        let dir = apps_dir("Other_2024.12.1.0_x64__abc");
+        let err = msix_from_install_dir(&dir, MANIFEST_CLAUDE).unwrap_err();
+        assert!(matches!(err, CdtError::Xml(_)));
+    }
+
+    #[test]
+    fn msix_dir_with_other_version_is_error() {
+        let dir = apps_dir("Claude_1.0.0.0_x64__pzs8sxrjxfjjc");
+        let err = msix_from_install_dir(&dir, MANIFEST_CLAUDE).unwrap_err();
+        assert!(matches!(err, CdtError::Xml(_)));
+    }
+
+    #[test]
+    fn attr_name_must_not_be_a_suffix_of_another_attr() {
+        let xml = r#"<Package><Identity Name="Foo" Version="1.0" />
+        <Applications><Application ParentId="Wrong" Id="Right" Executable="C.exe" /></Applications></Package>"#;
+        let id = parse_appx_manifest(xml).unwrap();
+        assert_eq!(id.app_id, "Right");
     }
 
     // ── squirrel_from_root tests ──
@@ -403,6 +471,44 @@ mod tests {
             }
             _ => panic!("expected Squirrel variant"),
         }
+    }
+
+    #[test]
+    fn squirrel_compares_versions_as_numbers() {
+        let tmp = TempDir::with_prefix("squirrel-").unwrap();
+        let root = tmp.path();
+        // As strings "app-1.9.0" sorts after "app-1.10.0"; as numbers it is older.
+        fs::create_dir(root.join("app-1.9.0")).unwrap();
+        fs::create_dir(root.join("app-1.10.0")).unwrap();
+        fs::write(root.join("app-1.10.0").join("claude.exe"), b"fake").unwrap();
+
+        let install = squirrel_from_root(root).unwrap();
+        assert_eq!(
+            install,
+            ClaudeInstall::Squirrel {
+                exe: root.join("app-1.10.0").join("claude.exe"),
+                version: "1.10.0".into(),
+            }
+        );
+    }
+
+    #[test]
+    fn squirrel_skips_partly_numeric_folders() {
+        let tmp = TempDir::with_prefix("squirrel-").unwrap();
+        let root = tmp.path();
+        fs::create_dir(root.join("app-2.0.0")).unwrap();
+        fs::create_dir(root.join("app-9.bad.0")).unwrap();
+        fs::create_dir(root.join("app-3.0.0-beta.1")).unwrap();
+        fs::write(root.join("app-2.0.0").join("claude.exe"), b"fake").unwrap();
+
+        let install = squirrel_from_root(root).unwrap();
+        assert_eq!(
+            install,
+            ClaudeInstall::Squirrel {
+                exe: root.join("app-2.0.0").join("claude.exe"),
+                version: "2.0.0".into(),
+            }
+        );
     }
 
     #[test]
