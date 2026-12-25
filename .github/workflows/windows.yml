@@ -1,0 +1,31 @@
+name: windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - name: Format
+        working-directory: windows
+        run: cargo fmt --check
+      - name: Clippy
+        working-directory: windows
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        working-directory: windows
+        run: cargo test

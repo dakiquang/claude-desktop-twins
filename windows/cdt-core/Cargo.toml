@@ -1,0 +1,15 @@
+[package]
+name = "cdt-core"
+version = "0.1.0"
+edition = { workspace = true }
+license = { workspace = true }
+description = "Core library for Claude Desktop Twins on Windows"
+
+[dependencies]
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+fs4 = "0.13"
+
+[dev-dependencies]
+tempfile = "3"
