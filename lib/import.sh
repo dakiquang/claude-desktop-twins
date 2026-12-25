@@ -37,6 +37,7 @@ import_dir() { # data_dir label
     return 1
   fi
   account_create "$slug" "$label" "$dir" || { err "cannot write the account registry"; return 1; }
+  account_record_gate "$slug" || return 1
   if ! clone_build "$slug"; then
     account_delete "$slug"
     return 1

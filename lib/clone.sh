@@ -35,7 +35,9 @@ clone_is_running() { # slug
   # shellcheck disable=SC2009 # pgrep -f matches command lines, which is the bug avoided here
   # grep without -q reads all input: with pipefail, an early exit would kill ps with
   # SIGPIPE and make a running account look stopped.
-  ps -axo comm= | grep -xF "$(clone_path "$1")/Contents/MacOS/Claude" >/dev/null
+  # LC_ALL: without a UTF-8 locale, as in an app started from the Dock, ps escapes accented
+  # letters and the path never matches.
+  LC_ALL=en_US.UTF-8 ps -axo comm= | grep -xF "$(clone_path "$1")/Contents/MacOS/Claude" >/dev/null
 }
 
 # Path of a usable helper binary: the one Homebrew built, else one built on demand.
@@ -79,11 +81,44 @@ helper_ensure() {
   helper_build
 }
 
-_write_launcher() { # file data_dir [code_config_dir]
+# The launch gate: a program named by CDT_LAUNCH_GATE that another tool installs to decide
+# whether an account may open. Prints its path, or nothing when no usable gate is set.
+launch_gate() {
+  case "${CDT_LAUNCH_GATE:-}" in
+    "") ;;
+    /*) printf '%s\n' "$CDT_LAUNCH_GATE" ;;
+    *) warn "CDT_LAUNCH_GATE is not an absolute path, ignored: $CDT_LAUNCH_GATE" ;;
+  esac
+}
+
+# True when the clone's launcher asks a gate before it starts Claude.
+clone_is_gated() { # slug
+  grep -q -e "$CDT_SKIP_GATE_FLAG" "$(clone_path "$1")/Contents/MacOS/launcher" 2>/dev/null
+}
+
+# Mark an account just registered as gated, when a gate is set. On failure the account is
+# unregistered, so nobody gets an account that opens when its gate says it must not.
+account_record_gate() { # slug
+  [ -n "$(launch_gate)" ] || return 0
+  account_set "$1" LaunchGate 1 && return 0
+  account_delete "$1"
+  err "cannot record the launch gate in the account registry"
+  return 1
+}
+
+_write_launcher() { # file data_dir [code_config_dir] [gate slug]
   {
     printf '#!/bin/bash\n'
     printf '# Starts this account on its own data dir. exec keeps the PID, so LaunchServices\n'
     printf '# sees the bundle.\n'
+    # Only exit code 10 keeps the account closed. A gate that is missing, broken or
+    # killed must never lock anyone out, so everything else opens the account.
+    # shellcheck disable=SC2016 # the launcher expands these itself
+    if [ -n "${4:-}" ]; then
+      printf 'if [ "${1:-}" = %s ]; then\n  shift\n' "$CDT_SKIP_GATE_FLAG"
+      printf 'elif [ -f %q ] && [ -x %q ]; then\n  %q %q\n' "$4" "$4" "$4" "$5"
+      printf '  [ $? -ne 10 ] || exit 0\nfi\n'
+    fi
     # An account with its own Claude Code folder (CodeConfigDir) passes it to the Code tab,
     # which hands it to every Claude Code process it starts.
     [ -z "${3:-}" ] || printf 'export CLAUDE_CONFIG_DIR=%q\n' "$3"
@@ -105,7 +140,7 @@ EOF
 # Build the clone into a temp path next to the target, verify it, then swap it in.
 # A failure at any step leaves the previous clone untouched.
 clone_build() { # slug
-  local slug="$1" label bid data dst tmp old c ent version helper
+  local slug="$1" label bid data dst tmp old c ent version helper gate=""
   label="$(account_label "$slug")"
   bid="$(account_bundle_id "$slug")"
   data="$(account_data_dir "$slug")"
@@ -139,7 +174,10 @@ clone_build() { # slug
   step cp -cR "$CLAUDE_APP" "$tmp" || { rm -rf "$tmp"; return 1; }
   c="$tmp/Contents"
   ent="$(mktemp -t cdt-ent)"
-  if ! _clone_customize "$c" "$bid" "$label" "$data" "$version" "$helper" "$ent" "$(account_get "$slug" IconFile 2>/dev/null)" "$(account_get "$slug" CodeConfigDir 2>/dev/null)"; then
+  # Both are needed: an account added without a gate never gets one, and a rebuild by the
+  # plain CLI gives a gated account an ordinary launcher.
+  [ "$(account_get "$slug" LaunchGate 2>/dev/null)" = 1 ] && gate="$(launch_gate)"
+  if ! _clone_customize "$c" "$bid" "$label" "$data" "$version" "$helper" "$ent" "$(account_get "$slug" IconFile 2>/dev/null)" "$(account_get "$slug" CodeConfigDir 2>/dev/null)" "$gate" "$slug"; then
     rm -rf "$tmp" "$ent"
     err "build failed; the previous clone (if any) is unchanged."
     return 1
@@ -182,8 +220,8 @@ _sign_identity() {
   printf '%s\n' "${hash:--}"
 }
 
-_clone_customize() { # contents bundle_id label data_dir version helper entitlements [icon] [code_config_dir]
-  local c="$1" bid="$2" label="$3" data="$4" version="$5" helper="$6" ent="$7" icon="${8:-}" code="${9:-}"
+_clone_customize() { # contents bundle_id label data_dir version helper entitlements [icon] [code_config_dir] [gate slug]
+  local c="$1" bid="$2" label="$3" data="$4" version="$5" helper="$6" ent="$7" icon="${8:-}" code="${9:-}" gate="${10:-}" slug="${11:-}"
   # Identity: own bundle id and name; drop URL schemes so claude:// stays with the
   # original app; the provisioning profile is bound to Anthropic's team id.
   step plutil -replace CFBundleIdentifier -string "$bid" "$c/Info.plist" || return 1
@@ -203,7 +241,7 @@ _clone_customize() { # contents bundle_id label data_dir version helper entitlem
     step plutil -replace CFBundleIconFile -string cdt-account.icns "$c/Info.plist" || return 1
   fi
 
-  step _write_launcher "$c/MacOS/launcher" "$data" "$code" || return 1
+  step _write_launcher "$c/MacOS/launcher" "$data" "$code" "$gate" "$slug" || return 1
   step plutil -replace CFBundleExecutable -string launcher "$c/Info.plist" || return 1
 
   # The signing identifier must equal the bundle id: usernotificationsd checks that
@@ -265,6 +303,10 @@ cmd_add() {
     die "an app already exists at $CDT_APPS_DIR/$(app_name_for "$label").app"
   mkdir -p "$data" || die "cannot create $data"
   account_create "$slug" "$label" "$data" || die "cannot write the account registry"
+  if ! account_record_gate "$slug"; then
+    dir_is_empty "$data" && rmdir "$data"
+    exit 1
+  fi
   if ! clone_build "$slug"; then
     account_delete "$slug"
     dir_is_empty "$data" && rmdir "$data"

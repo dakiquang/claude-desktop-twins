@@ -64,6 +64,14 @@ register() { # label [non-empty]
   [ -n "$(account_pid workexamplecom)" ]
 }
 
+@test "rebuild refuses a running account with an accented name when no locale is set" {
+  "$CDT" add "Công ty" >/dev/null
+  start_account "Công ty"
+  LC_ALL=C run "$CDT" rebuild "Công ty"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"is running; quit it first."* ]] || false
+}
+
 @test "account_pid does not match a data dir that only shares a prefix" {
   "$CDT" add work@example.com >/dev/null
   "$CDT" add work@example.com.au >/dev/null
