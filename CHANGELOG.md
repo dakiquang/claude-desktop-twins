@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Launch gate for tools built on `cdt`: with `CDT_LAUNCH_GATE` set to a program's
+  absolute path, `cdt add` and `cdt import` build an app that asks that program before
+  opening. Exit code 10 keeps the account closed; anything else opens it. Off by default,
+  and `cdt open` skips it.
+
 ### Fixed
 
 - `cdt add --help` no longer builds an account called "--help". `-h` or `--help` after

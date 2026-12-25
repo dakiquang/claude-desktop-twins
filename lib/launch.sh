@@ -53,7 +53,12 @@ account_open() { # slug
   [ -d "$app" ] || { err "no app for $label at $app. Run: cdt rebuild $label"; return 1; }
   clone_is_stale "$slug" && info "$(stale_message "$slug")"
   info "opening $label"
-  "$CDT_OPEN" "$app"
+  # An open from the command line skips the account's launch gate, if it has one.
+  if clone_is_gated "$slug"; then
+    "$CDT_OPEN" "$app" --args "$CDT_SKIP_GATE_FLAG"
+  else
+    "$CDT_OPEN" "$app"
+  fi
 }
 
 describe_account() { # slug -> one line for menus and list

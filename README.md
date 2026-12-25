@@ -245,6 +245,23 @@ After the first rebuild with the certificate, grant the permissions once more. F
 on they survive rebuilds. The certificate does not stop the keychain prompt: without an
 Apple Team ID, macOS still asks for keychain access after each rebuild.
 
+## Let another tool decide when an account opens
+
+A tool that manages accounts through `cdt` can install a launch gate: its own program,
+asked each time an account is opened from the Dock, Finder or Spotlight. Set
+`CDT_LAUNCH_GATE` to the program's absolute path when adding the account, and again on
+every rebuild:
+
+```bash
+CDT_LAUNCH_GATE="$HOME/bin/my-gate" cdt add work@example.com
+```
+
+The program gets the account's slug as its only argument and should answer quickly,
+because Claude starts after it. Exit code 10 keeps the account closed. Any other result
+opens it, and so does a missing or broken program. The gate is off unless the variable is
+set, and it never blocks you: `cdt open <account>` skips it, and `cdt rebuild <account>`
+without the variable removes it from the app.
+
 ## Limits
 
 - Passkeys and the Secure Enclave device key do not work in the clones. They are tied

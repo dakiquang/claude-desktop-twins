@@ -7,6 +7,8 @@ CDT_VERSION="0.4.0"
 CDT_NAME="claude-desktop-twins"
 CDT_BUNDLE_PREFIX="local.claude-desktop-twins"
 CDT_SIGN_DEFAULT_NAME="${CDT_SIGN_DEFAULT_NAME:-Claude Desktop Twins Signing}"
+# First argument that makes a gated launcher open without asking its gate.
+CDT_SKIP_GATE_FLAG="--cdt-skip-gate"
 CDT_PREMIUM_URL="https://github.com/dakiquang/claude-desktop-twins#premium"
 
 CLAUDE_APP="${CLAUDE_APP:-/Applications/Claude.app}"
