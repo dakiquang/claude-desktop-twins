@@ -40,6 +40,25 @@ account_focus() { # slug pid
   return 1
 }
 
+# End a launch of this account that is still waiting for its gate. macOS counts it as the
+# running app, so `open` would only activate it and drop the flag that skips the gate.
+gate_wait_end() { # slug
+  local launcher pid kids _
+  launcher="$(clone_path "$1")/Contents/MacOS/launcher"
+  for pid in $(ps -axo pid=,command= | CDT_LAUNCHER="/bin/bash $launcher" awk '
+      { pid = $1; sub(/^ *[0-9]+ /, "") }
+      $0 == ENVIRON["CDT_LAUNCHER"] || index($0, ENVIRON["CDT_LAUNCHER"] " ") == 1 { print pid }'); do
+    kids="$(pgrep -P "$pid")"
+    # shellcheck disable=SC2086 # one PID per word
+    kill "$pid" $kids 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.1
+    done
+  done
+  return 0
+}
+
 account_open() { # slug
   local slug="$1" label pid app
   label="$(account_label "$slug")"
@@ -55,6 +74,7 @@ account_open() { # slug
   info "opening $label"
   # An open from the command line skips the account's launch gate, if it has one.
   if clone_is_gated "$slug"; then
+    gate_wait_end "$slug"
     "$CDT_OPEN" "$app" --args "$CDT_SKIP_GATE_FLAG"
   else
     "$CDT_OPEN" "$app"

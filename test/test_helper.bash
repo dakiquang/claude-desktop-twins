@@ -22,6 +22,8 @@ common_setup() {
   # Never sign with a real certificate from the machine running the tests.
   export CDT_SIGN_DEFAULT_NAME="cdt test identity that does not exist"
   unset CDT_SIGN_IDENTITY
+  # Never run a launch gate set on the machine running the tests.
+  unset CDT_LAUNCH_GATE
   # `security find-identity` prints $SECURITY_OUT (empty unless a test writes it).
   export CDT_SECURITY="$BATS_TEST_TMPDIR/security-stub"
   export SECURITY_OUT="$BATS_TEST_TMPDIR/security.out"

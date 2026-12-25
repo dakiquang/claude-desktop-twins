@@ -6,7 +6,6 @@ load test_helper
 setup_file() { build_fixtures; }
 setup() {
   common_setup
-  unset CDT_LAUNCH_GATE
   GATE="$BATS_TEST_TMPDIR/gate"
   GATE_LOG="$BATS_TEST_TMPDIR/gate.log"
   CLAUDE_LOG="$BATS_TEST_TMPDIR/claude.log"
@@ -67,6 +66,35 @@ add_gated() {
   ! grep -qF "$GATE" "$(launcher)" || false
   CDT_LAUNCH_GATE="$GATE" "$CDT" rebuild work@example.com
   grep -qF "$GATE" "$(launcher)"
+}
+
+@test "changing the icon keeps the gate only while the variable is set" {
+  printf 'icnsfake' > "$BATS_TEST_TMPDIR/a.icns"
+  add_gated
+  CDT_LAUNCH_GATE="$GATE" "$CDT" icon set work@example.com "$BATS_TEST_TMPDIR/a.icns"
+  grep -qF "$GATE" "$(launcher)"
+  CDT_LAUNCH_GATE="$GATE" "$CDT" icon reset work@example.com
+  grep -qF "$GATE" "$(launcher)"
+  "$CDT" icon set work@example.com "$BATS_TEST_TMPDIR/a.icns"
+  ! grep -qF "$GATE" "$(launcher)" || false
+}
+
+@test "add and import stop when the gate cannot be recorded" {
+  REAL_PLUTIL="$(command -v plutil)"
+  mkdir -p "$BATS_TEST_TMPDIR/bin" "$BATS_TEST_TMPDIR/old"
+  printf '#!/bin/bash\n[ "$1" != -extract ] && [ "$2" = LaunchGate ] && exit 1\nexec %q "$@"\n' "$REAL_PLUTIL" > "$BATS_TEST_TMPDIR/bin/plutil"
+  chmod +x "$BATS_TEST_TMPDIR/bin/plutil"
+  export PATH="$BATS_TEST_TMPDIR/bin:$PATH" CDT_LAUNCH_GATE="$GATE"
+  run "$CDT" add work@example.com
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"cannot record the launch gate"* ]] || false
+  [ ! -e "$(registry)" ]
+  [ ! -e "$DATA_ROOT/profiles/workexamplecom" ]
+  [ ! -e "$APPS/work@example.com.app" ]
+  run "$CDT" import "$BATS_TEST_TMPDIR/old" --as old@example.com
+  [ "$status" -eq 1 ]
+  [ ! -e "$DATA_ROOT/accounts/oldexamplecom.plist" ]
+  [ -d "$BATS_TEST_TMPDIR/old" ]
 }
 
 @test "a gate path that is not absolute is ignored with a warning" {
@@ -136,6 +164,21 @@ STUB
   [ "$status" -eq 0 ]
   [ ! -e "$GATE_LOG" ]
   [ "$(cat "$CLAUDE_LOG")" = "--user-data-dir=$DATA_ROOT/profiles/workexamplecom" ]
+}
+
+@test "cdt open ends a launch still waiting for its gate, and no other account's" {
+  add_gated
+  CDT_LAUNCH_GATE="$GATE" "$CDT" add personal@example.com
+  printf '#!/bin/bash\nexec sleep 30\n' > "$GATE"
+  "$(launcher)" >/dev/null 2>&1 & waiting=$!
+  "$APPS/personal@example.com.app/Contents/MacOS/launcher" >/dev/null 2>&1 & other=$!
+  BG_PIDS="$BG_PIDS $waiting $other $(sleep 0.5; pgrep -P $waiting; pgrep -P $other)"
+  disown -a
+  run "$CDT" open work
+  [ "$status" -eq 0 ]
+  ! kill -0 "$waiting" 2>/dev/null || false
+  kill -0 "$other"
+  [ "$(cat "$OPEN_LOG")" = "$APPS/work@example.com.app --args --cdt-skip-gate" ]
 }
 
 @test "cdt open passes no extra argument to an account without a gate" {

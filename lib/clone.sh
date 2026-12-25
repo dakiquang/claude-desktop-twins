@@ -94,6 +94,16 @@ clone_is_gated() { # slug
   grep -q -e "$CDT_SKIP_GATE_FLAG" "$(clone_path "$1")/Contents/MacOS/launcher" 2>/dev/null
 }
 
+# Mark an account just registered as gated, when a gate is set. On failure the account is
+# unregistered, so nobody gets an account that opens when its gate says it must not.
+account_record_gate() { # slug
+  [ -n "$(launch_gate)" ] || return 0
+  account_set "$1" LaunchGate 1 && return 0
+  account_delete "$1"
+  err "cannot record the launch gate in the account registry"
+  return 1
+}
+
 _write_launcher() { # file data_dir [code_config_dir] [gate slug]
   {
     printf '#!/bin/bash\n'
@@ -291,7 +301,10 @@ cmd_add() {
     die "an app already exists at $CDT_APPS_DIR/$(app_name_for "$label").app"
   mkdir -p "$data" || die "cannot create $data"
   account_create "$slug" "$label" "$data" || die "cannot write the account registry"
-  if [ -n "$(launch_gate)" ]; then account_set "$slug" LaunchGate 1; fi
+  if ! account_record_gate "$slug"; then
+    dir_is_empty "$data" && rmdir "$data"
+    exit 1
+  fi
   if ! clone_build "$slug"; then
     account_delete "$slug"
     dir_is_empty "$data" && rmdir "$data"
