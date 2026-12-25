@@ -35,7 +35,9 @@ clone_is_running() { # slug
   # shellcheck disable=SC2009 # pgrep -f matches command lines, which is the bug avoided here
   # grep without -q reads all input: with pipefail, an early exit would kill ps with
   # SIGPIPE and make a running account look stopped.
-  ps -axo comm= | grep -xF "$(clone_path "$1")/Contents/MacOS/Claude" >/dev/null
+  # LC_ALL: without a UTF-8 locale, as in an app started from the Dock, ps escapes accented
+  # letters and the path never matches.
+  LC_ALL=en_US.UTF-8 ps -axo comm= | grep -xF "$(clone_path "$1")/Contents/MacOS/Claude" >/dev/null
 }
 
 # Path of a usable helper binary: the one Homebrew built, else one built on demand.

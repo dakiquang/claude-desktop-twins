@@ -181,6 +181,17 @@ STUB
   [ "$(cat "$OPEN_LOG")" = "$APPS/work@example.com.app --args --cdt-skip-gate" ]
 }
 
+@test "cdt open ends a waiting launch of an account with an accented name when no locale is set" {
+  CDT_LAUNCH_GATE="$GATE" "$CDT" add "Công ty" >/dev/null
+  printf '#!/bin/bash\nexec sleep 30\n' > "$GATE"
+  "$APPS/Công ty.app/Contents/MacOS/launcher" >/dev/null 2>&1 & waiting=$!
+  BG_PIDS="$BG_PIDS $waiting $(sleep 0.5; pgrep -P $waiting)"
+  disown -a
+  LC_ALL=C run "$CDT" open "Công ty"
+  [ "$status" -eq 0 ]
+  ! kill -0 "$waiting" 2>/dev/null || false
+}
+
 @test "cdt open passes no extra argument to an account without a gate" {
   "$CDT" add work@example.com
   "$CDT" open work

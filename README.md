@@ -258,10 +258,11 @@ CDT_LAUNCH_GATE="$HOME/bin/my-gate" cdt add work@example.com
 
 The program gets the account's slug as its only argument and should answer quickly,
 because Claude starts after it. Exit code 10 keeps the account closed. Any other result
-opens it, and so does a missing or broken program. There is no
-timeout: while the program runs, the account waits. The gate is off unless the variable is
-set, and it never blocks you: `cdt open <account>` skips it, also when the program hangs,
-and `cdt rebuild` or `cdt icon` without the variable removes it from the app.
+opens it, and so does a missing or broken program. There is no timeout: while the
+program runs, the account waits. The gate is off unless the variable is set, and it
+never blocks you: `cdt open <account>` skips it, also when the program hangs (it is then
+ended, so keep long work out of it), and `cdt rebuild` or `cdt icon` without the
+variable removes it from the app.
 
 ## Limits
 

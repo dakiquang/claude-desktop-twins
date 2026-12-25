@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- An account with accented letters in its name counts as running also when no UTF-8 locale
+  is set, so `cdt rebuild` started by another app refuses to replace it while it is open.
 - `cdt add --help` no longer builds an account called "--help". `-h` or `--help` after
   any command prints the usage and exits.
 

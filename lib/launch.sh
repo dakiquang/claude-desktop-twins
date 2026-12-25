@@ -45,7 +45,8 @@ account_focus() { # slug pid
 gate_wait_end() { # slug
   local launcher pid kids _
   launcher="$(clone_path "$1")/Contents/MacOS/launcher"
-  for pid in $(ps -axo pid=,command= | CDT_LAUNCHER="/bin/bash $launcher" awk '
+  # LC_ALL as in clone_is_running: ps escapes accented letters without a UTF-8 locale.
+  for pid in $(LC_ALL=en_US.UTF-8 ps -axo pid=,command= | CDT_LAUNCHER="/bin/bash $launcher" awk '
       { pid = $1; sub(/^ *[0-9]+ /, "") }
       $0 == ENVIRON["CDT_LAUNCHER"] || index($0, ENVIRON["CDT_LAUNCHER"] " ") == 1 { print pid }'); do
     kids="$(pgrep -P "$pid")"
