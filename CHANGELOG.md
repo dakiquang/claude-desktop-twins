@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
 ### Added
 
 - Launch gate for tools built on `cdt`: with `CDT_LAUNCH_GATE` set to a program's
