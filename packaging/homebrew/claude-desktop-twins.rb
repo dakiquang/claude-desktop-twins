@@ -4,8 +4,8 @@
 class ClaudeDesktopTwins < Formula
   desc "Run several Claude Desktop accounts side by side on macOS (unofficial)"
   homepage "https://github.com/dakiquang/claude-desktop-twins"
-  url "https://github.com/dakiquang/claude-desktop-twins/archive/refs/tags/v0.4.0.tar.gz"
-  sha256 "06303039a068d43684685a5f1e603cc1225b6769a193f4545352f63a6c9a1c5e"
+  url "https://github.com/dakiquang/claude-desktop-twins/archive/refs/tags/v0.5.0.tar.gz"
+  sha256 "6b839845a9ab71c6f5d7ff503c81938399f0283f0de809e68b4f544f9a41aa6b"
   license "MIT"
   head "https://github.com/dakiquang/claude-desktop-twins.git", branch: "main"
 
