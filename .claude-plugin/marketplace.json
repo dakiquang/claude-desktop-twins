@@ -1,0 +1,12 @@
+{
+  "name": "claude-desktop-twins",
+  "description": "Claude Code plugins for people who run several Claude Desktop accounts on one Mac",
+  "owner": { "name": "dakiquang" },
+  "plugins": [
+    {
+      "name": "twins-handoff",
+      "source": "./plugins/twins-handoff",
+      "description": "Send a question or a task to a Claude Code session in another Claude Desktop account on this Mac, and bring back its answer"
+    }
+  ]
+}

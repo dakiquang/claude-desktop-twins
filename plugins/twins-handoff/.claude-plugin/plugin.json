@@ -1,0 +1,8 @@
+{
+  "name": "twins-handoff",
+  "version": "0.1.0",
+  "description": "Send a question or a task to a Claude Code session in another Claude Desktop account on this Mac, and bring back its answer",
+  "author": { "name": "dakiquang" },
+  "homepage": "https://github.com/dakiquang/claude-desktop-twins#claude-code-sessions-can-message-each-other",
+  "license": "MIT"
+}
