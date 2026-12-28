@@ -76,7 +76,8 @@ not replace it, and nothing in the CLI depends on it.
 | Open an account | Terminal (`cdt open`), Dock, Spotlight | Also the menu bar, or ⌥1…⌥9 from anywhere |
 | Tell accounts apart | Set your own `.icns` with `cdt icon set` | Pick a colour; the icon gets that colour and the account's letter |
 | After a Claude Desktop update | `cdt rebuild` each account, by hand | Accounts update on their own; one running a Claude Code session waits for you (or press **Update all**) |
-| 5-hour and weekly limit left | No | Yes, per account (opt-in, needs Claude Code signed in with a Claude plan, not an API key) |
+| 5-hour and weekly limit left | No | Yes, per account, with alerts at percentages you choose (opt-in, needs Claude Code signed in with a Claude plan, not an API key) |
+| Claude Code needs a new sign-in | You see it when a session fails | A notification that names the account; click it to open that account |
 | Claude Code tokens and estimated cost | No | Today and the last 7 days, per account |
 | Claude Code sessions | List them with `cdt sessions list` | Copy between accounts, with a backup first |
 | Add, remove and check accounts | Terminal (`cdt add`, `cdt doctor`) | A window with health checks and fixes |
@@ -99,6 +100,10 @@ Claude Desktop Twins Premium puts every account in the menu bar:
 - See each account's 5-hour and weekly limit left. Opt-in: it is read from Claude Code on
   your Mac, so the account must be signed in to Claude Code with a Claude plan, and each refresh sends one
   tiny request through your own Claude Code, which uses a little of the limit.
+- Get an alert when an account reaches a percentage of a limit you choose.
+- Get a notification when Claude Code in an open account needs a new sign-in; click it to
+  open that account.
+- Drag accounts into the order you want. Shortcuts stay with their accounts.
 - Give each account a colour. Its Dock icon, Cmd-Tab entry and notifications get that
   colour and its letter.
 - Press **Update all** after a Claude update. It asks before it stops a running Claude
@@ -116,7 +121,8 @@ It works on the accounts you already made with `cdt`.
 
 **[Try Premium free for 5 days →](https://claudedesktoptwins.com/?utm_source=readme)**
 
-No telemetry, and it reads no claude.ai tokens. It goes online to check your licence
+No telemetry, and it reads no claude.ai tokens. Sign-in alerts look for sign-in lines in the
+log Claude keeps on your Mac; nothing from it is saved or sent, and you can turn them off. It goes online to check your licence
 (activation sends the key and a Mac label: model and a short random id) and to check for
 app updates. Limit refreshes, when you turn them on, go through your own Claude Code.
 
