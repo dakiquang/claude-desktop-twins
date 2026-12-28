@@ -168,6 +168,29 @@ Copying sessions from one account to another is part of [Premium](#premium). How
 and what you can do for free:
 [transfer Claude Code sessions to another account](https://claudedesktoptwins.com/move-claude-code-sessions-between-accounts/?utm_source=readme).
 
+### Claude Code sessions can message each other
+
+Code tab sessions in different accounts can ask each other questions and hand work over.
+Accounts share `~/.claude` by default, and Claude Code's own session list lives there.
+Ask in plain words, using the session's name from the Code tab:
+
+> Ask the session "Fix login" what is left to do, and tell me its answer.
+
+Tested on 28 December 2026 between two accounts made with this tool, with Claude Code
+2.1.354 and 2.1.355: the message arrived and the reply came back. Both sessions must be
+running, and the other one may ask you to approve the message first. An account with its
+own Claude Code folder does not share that list, so do not expect it there; see
+[Limits](#limits).
+
+An optional Claude Code plugin gives Claude the steps for a careful hand-over:
+
+```
+/plugin marketplace add dakiquang/claude-desktop-twins
+/plugin install twins-handoff@claude-desktop-twins
+```
+
+It refuses to move work because an account has reached a usage limit.
+
 ### Import an existing profile
 
 Adopt a data folder made by another launcher or by hand. The data folder of plain
@@ -320,6 +343,20 @@ from testing them.
 | Runtime | Bash, plus a small Swift helper built on your Mac | Swift app, or Node.js CLI |
 
 Both approaches are valid. This one picks correct notifications over automatic updates.
+
+### Other tools
+
+What each does well and what it costs you, from each project's own page (read on 20 and
+28 December 2026), not from running them:
+
+| Tool | Good for | Know before you choose |
+|---|---|---|
+| **claude-desktop-twins** (this one) | An app per account: own Dock icon, notifications that open the right account | Rebuild by hand after Claude updates (Premium does it for you); no passkeys; limits per account are in the paid app |
+| [claude-multi-desktop](https://github.com/jackson-cmd/claude-multi-desktop) | Free menu bar app with usage per account; never copies or re-signs Claude.app | The Dock shows the normal Claude icon for every account; live usage reads each account's saved sign-in |
+| [claude-multiprofile](https://github.com/jmdarre-v/claude-multiprofile) | Claude Code profiles too, also on Linux | Every copy keeps Claude's bundle id |
+| [claude-desktop-profiles](https://github.com/odahcam/claude-desktop-profiles) | Copies that keep Anthropic's signature | Every copy keeps Claude's bundle id |
+
+More tools and every field: [comparison](https://claudedesktoptwins.com/compare/?utm_source=readme).
 
 ## FAQ
 

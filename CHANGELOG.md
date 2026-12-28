@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `twins-handoff`, a Claude Code plugin in this repository: it sends a question or a task to
+  a session in another account and brings back the answer.
+
 ## [0.5.0] - 2026-12-26
 
 ### Added
