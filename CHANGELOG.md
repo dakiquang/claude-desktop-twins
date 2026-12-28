@@ -6,10 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+The `cdt` commands are the same as in 0.5.0; this release adds a Claude Code plugin.
+
 ### Added
 
 - `twins-handoff`, a Claude Code plugin in this repository: it sends a question or a task to
-  a session in another account and brings back the answer.
+  a session in another account and brings back the answer. Install it in Claude Code with
+  `/plugin marketplace add dakiquang/claude-desktop-twins`, then
+  `/plugin install twins-handoff@claude-desktop-twins`.
+- The README says how sessions in different accounts can message each other, and what other
+  tools do well.
 
 ## [0.5.0] - 2026-12-26
 
@@ -104,7 +112,10 @@ All notable changes to this project are documented here. The format follows
 - Each clone blocks its own self-update with Claude's "Block auto-updates" setting in `<data dir>-3p/configLibrary/`, created only when that folder does not exist and removed by `remove` and `uninstall`; `doctor` reports it.
 - `cdt-helper`: requests notification permission, reads its status, and focuses a running account.
 
-[Unreleased]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.5...HEAD
+[Unreleased]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.5...v0.4.0
 [0.3.5]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/dakiquang/claude-desktop-twins/compare/v0.3.2...v0.3.3

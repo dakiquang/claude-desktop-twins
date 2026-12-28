@@ -176,10 +176,13 @@ Ask in plain words, using the session's name from the Code tab:
 
 > Ask the session "Fix login" what is left to do, and tell me its answer.
 
-Tested on 28 December 2026 between two accounts made with this tool, with Claude Code
-2.1.354 and 2.1.355: the message arrived and the reply came back. Both sessions must be
-running, and the other one may ask you to approve the message first. An account with its
-own Claude Code folder does not share that list, so do not expect it there; see
+This is Claude Code's own
+[cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging) (2.1.224
+or later). Tested on 28 December 2026 between two accounts made with this tool, with Claude
+Code 2.1.354 and 2.1.355: the message arrived and the reply came back. Both sessions must be
+running, and the other one may ask you to approve the message first. A delivered message
+counts toward usage like a prompt you type. An account with its own Claude Code folder keeps
+its own list of running sessions; we have tested only accounts that share one. See
 [Limits](#limits).
 
 An optional Claude Code plugin gives Claude the steps for a careful hand-over:
