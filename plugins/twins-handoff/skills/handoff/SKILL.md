@@ -47,7 +47,8 @@ purchase, a deletion.
 
 - **The session is not listed.** It must be running. Open its account and start or resume
   it in the Code tab. An account with its own Claude Code folder (`CodeConfigDir`, or
-  Separate Claude Code in Premium) does not share `~/.claude`, so do not expect it here.
+  Separate Claude Code in Premium) keeps its own list of running sessions, so it may not show
+  up here.
 - **No answer.** The other session may wait for its user to approve the message, or be
   busy. Tell the user to look at that window.
 - **There is no `ListAgents` or `SendMessage`.** This Claude Code cannot message other
